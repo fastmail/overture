@@ -20,6 +20,39 @@ const ListItemView = Class({
 
     animateIn: false,
 
+    /**
+        Property: O.ListItemView#itemAriaAttributes
+        Type: Object|null
+
+        The role, selected state and position of this item, if its list has
+        an <O.ListView#itemRole>. By default these go on the layer; an item
+        view that draws its row/option as an inner element can override
+        <O.View#ariaAttributes> and apply these to that element instead.
+    */
+    itemAriaAttributes: function () {
+        const listView = this.get('parentView');
+        const role = listView && listView.get('itemRole');
+        if (!role) {
+            return null;
+        }
+        const ariaAttributes = { role };
+        if (this.get('selection')) {
+            ariaAttributes.selected = this.get('isSelected') + '';
+        }
+        const position = this.get('index') + 1;
+        if (role === 'row') {
+            ariaAttributes.rowindex = listView.get('headerRowCount') + position;
+        } else {
+            ariaAttributes.posinset = position;
+            ariaAttributes.setsize = listView.get('contentLength') || 0;
+        }
+        return ariaAttributes;
+    }.property('parentView', 'isSelected', 'index'),
+
+    ariaAttributes: function () {
+        return this.get('itemAriaAttributes');
+    }.property('itemAriaAttributes'),
+
     init: function (mixin) {
         const selection = mixin.selection;
         const content = mixin.content;

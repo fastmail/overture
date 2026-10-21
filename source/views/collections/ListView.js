@@ -61,6 +61,94 @@ const ListView = Class({
     ItemView: null,
     itemHeight: 0,
 
+    // --- Accessibility ---
+
+    /**
+        Property: O.ListView#itemRole
+        Type: String|null
+        Default: null
+
+        The ARIA role of each item: 'option' to make the list a listbox, or
+        'row' for a read-only grid (the item view must then draw its own
+        gridcells).
+        Items then report their selected state and position, which screen
+        readers can't work out themselves when only part of the list is
+        rendered. If null, no roles are set.
+    */
+    itemRole: null,
+
+    /**
+        Property: O.ListView#ariaLabel
+        Type: String|null
+        Default: null
+
+        The name screen readers give the list, if <#itemRole> is set.
+    */
+    ariaLabel: null,
+
+    /**
+        Property: O.ListView#headerRowCount
+        Type: Number
+        Default: 0
+
+        For a grid, the number of header rows before the items, which the
+        list view's owner draws itself. Item row indexes start after these.
+    */
+    headerRowCount: 0,
+
+    /**
+        Property: O.ListView#columnCount
+        Type: Number
+        Default: 0
+
+        For a grid, the total number of columns, if some rows don't draw all
+        of them (each cell must then set aria-colindex).
+    */
+    columnCount: 0,
+
+    ariaAttributes: function () {
+        const itemRole = this.get('itemRole');
+        if (!itemRole) {
+            return null;
+        }
+        const ariaAttributes = {
+            role: itemRole === 'row' ? 'grid' : 'listbox',
+        };
+        const ariaLabel = this.get('ariaLabel');
+        if (ariaLabel) {
+            ariaAttributes.label = ariaLabel;
+        }
+        if (this.get('selection')) {
+            ariaAttributes.multiselectable = 'true';
+        }
+        if (itemRole === 'row') {
+            const columnCount = this.get('columnCount');
+            ariaAttributes.readonly = 'true';
+            ariaAttributes.rowcount =
+                this.get('headerRowCount') + (this.get('contentLength') || 0);
+            if (columnCount) {
+                ariaAttributes.colcount = columnCount;
+            }
+        }
+        return ariaAttributes;
+    }.property(
+        'itemRole',
+        'ariaLabel',
+        'contentLength',
+        'headerRowCount',
+        'columnCount',
+    ),
+
+    // Only an item's setsize depends on the length; rows don't have one.
+    itemPositionsNeedRedraw: function () {
+        const itemRole = this.get('itemRole');
+        if (itemRole && itemRole !== 'row') {
+            for (const view of this.get('childViews')) {
+                view.computedPropertyDidChange('itemAriaAttributes');
+            }
+        }
+    }.observes('contentLength'),
+
     init: function (/* ...mixins */) {
         this._added = null;
         this._removed = null;
