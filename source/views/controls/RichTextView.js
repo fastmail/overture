@@ -142,7 +142,7 @@ const RichTextView = Class({
     isFocused: false,
     isDisabled: false,
     tabIndex: undefined,
-    label: undefined,
+    ariaLabel: undefined,
 
     isToolbarShown: false,
 
@@ -307,7 +307,7 @@ const RichTextView = Class({
             'id': this.get('editorId'),
             'role': 'textbox',
             'aria-multiline': 'true',
-            'aria-label': this.get('label'),
+            'aria-label': this.get('ariaLabel'),
             'tabIndex': this.get('tabIndex'),
             // While this should be enabled by default, Android WebView doesn't
             // perform spellchecking unless the attribute is set explicitly.

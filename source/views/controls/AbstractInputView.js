@@ -30,7 +30,17 @@ const AbstractInputView = Class({
     label: null,
 
     /**
-        Property: O.AbstractInputView#label
+        Property: O.AbstractInputView#ariaLabel
+        Type: String|null
+        Default: null
+
+        The control's name for screen readers, when it has no visible
+        <#label>.
+    */
+    ariaLabel: null,
+
+    /**
+        Property: O.AbstractInputView#description
         Type: String|Element|null
         Default: null
 
@@ -165,13 +175,52 @@ const AbstractInputView = Class({
         return description ? this.drawDescription(description) : null;
     },
 
+    /**
+        Method: O.AbstractInputView#linkHelp
+
+        Makes screen readers read the help text (description or error) when
+        the control is focused. Call again with the new node if the help is
+        redrawn. Other ids in the control's aria-describedby are kept.
+
+        Parameters:
+            helpEl - {Node|Node[]|null} The help, as returned by
+                     O.AbstractInputView#drawHelp. Only a single element is
+                     linked; anything else unlinks.
+    */
+    linkHelp(helpEl) {
+        const control = this._domControl;
+        if (!control) {
+            return;
+        }
+        const oldHelpId = this._helpId;
+        const ids = (control.getAttribute('aria-describedby') || '')
+            .split(' ')
+            .filter((id) => id && id !== oldHelpId);
+        this._helpId = null;
+        if (helpEl && helpEl.nodeType === 1) {
+            if (!helpEl.id) {
+                helpEl.id = this.get('id') + '-help';
+            }
+            this._helpId = helpEl.id;
+            ids.push(helpEl.id);
+        }
+        if (ids.length) {
+            control.setAttribute('aria-describedby', ids.join(' '));
+        } else {
+            control.removeAttribute('aria-describedby');
+        }
+    },
+
     draw(layer) {
         const controlEl = this.drawControl();
         const label = this.get('label');
         const labelEl = label ? this.drawLabel(label) : null;
         const descriptionEl = this.drawHelp();
 
+        this.linkHelp(descriptionEl);
+        this.redrawIsValid();
         this.redrawInputAttributes(layer);
+        this.redrawAriaLabel(layer);
         this.redrawTabIndex(layer);
 
         return [labelEl, controlEl, descriptionEl];
@@ -181,7 +230,24 @@ const AbstractInputView = Class({
 
     abstractInputNeedsRedraw: function (self, property, oldValue) {
         return this.propertyNeedsRedraw(self, property, oldValue);
-    }.observes('inputAttributes', 'name', 'value'),
+    }.observes('inputAttributes', 'ariaLabel', 'name', 'value', 'isValid'),
+
+    /**
+        Method: O.AbstractInputView#redrawIsValid
+
+        Sets aria-invalid on the DOM control to match the <#isValid> property.
+    */
+    redrawIsValid() {
+        const control = this._domControl;
+        if (!control) {
+            return;
+        }
+        if (this.get('isValid')) {
+            control.removeAttribute('aria-invalid');
+        } else {
+            control.setAttribute('aria-invalid', 'true');
+        }
+    },
 
     /**
         Method: O.AbstractInputView#redrawInputAttributes
@@ -193,6 +259,25 @@ const AbstractInputView = Class({
         const control = this._domControl;
         for (const property in inputAttributes) {
             control.set(property, inputAttributes[property]);
+        }
+    },
+
+    /**
+        Method: O.AbstractInputView#redrawAriaLabel
+
+        Updates the aria-label attribute on the DOM control to match the
+        <#ariaLabel> property.
+    */
+    redrawAriaLabel() {
+        const control = this._domControl;
+        const ariaLabel = this.get('ariaLabel');
+        if (!control) {
+            return;
+        }
+        if (ariaLabel) {
+            control.setAttribute('aria-label', ariaLabel);
+        } else {
+            control.removeAttribute('aria-label');
         }
     },
 

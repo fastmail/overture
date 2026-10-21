@@ -20,7 +20,7 @@ const MenuFilterView = Class({
     isFiltering: bind('controller*isFiltering'),
 
     // The accessible name of the input, if it has no placeholder to use.
-    label: null,
+    ariaLabel: null,
     // The id of the listbox this filters, which the input controls (or
     // several ids, space-separated, if its options are split across lists).
     listId: null,
@@ -43,6 +43,7 @@ const MenuFilterView = Class({
         const searchTextView = (this._input = new SearchInputView({
             shortcut: this.get('shortcut'),
             placeholder: this.get('placeholder'),
+            ariaLabel: this.get('ariaLabel') || this.get('placeholder'),
             tabIndex: -1,
             blurOnKeys: {},
             value: bindTwoWay(controller, 'search'),
@@ -78,7 +79,6 @@ const MenuFilterView = Class({
         input.set('inputAttributes', {
             ...input.get('inputAttributes'),
             'role': 'combobox',
-            'aria-label': this.get('label') || this.get('placeholder'),
             'aria-autocomplete': 'list',
             'aria-expanded': 'true',
             'aria-controls': listId,

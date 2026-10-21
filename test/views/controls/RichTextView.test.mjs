@@ -112,7 +112,7 @@ describe('RichTextView rendering', () => {
         const view = new RichText({
             editorId: 'body',
             editorClassName: 'u-prose',
-            label: 'Message body',
+            ariaLabel: 'Message body',
             tabIndex: 2,
             editorConfig: { blockTag: 'P' },
             styles: 'p { margin: 0 }',

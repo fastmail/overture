@@ -141,7 +141,7 @@ const RadioGroupView = Class({
 
         Overridden to draw select menu in layer. See <O.View#draw>.
     */
-    draw(/*layer*/) {
+    draw(layer) {
         let label = this.get('label');
         if (label) {
             label = this.drawLabel(label);
@@ -159,6 +159,9 @@ const RadioGroupView = Class({
             ),
         ]);
 
+        layer.setAttribute('role', 'radiogroup');
+        this.redrawIsValid(layer);
+        this.redrawAriaLabel(layer);
         this.redrawTabIndex();
 
         return [label, description, options];
@@ -201,6 +204,24 @@ const RadioGroupView = Class({
             if (this.get('isFocused')) {
                 this.focus();
             }
+        }
+    },
+
+    // The group, not one of its radios, is valid or not, and named.
+    redrawIsValid(layer = this.get('layer')) {
+        if (this.get('isValid')) {
+            layer.removeAttribute('aria-invalid');
+        } else {
+            layer.setAttribute('aria-invalid', 'true');
+        }
+    },
+
+    redrawAriaLabel(layer = this.get('layer')) {
+        const ariaLabel = this.get('ariaLabel');
+        if (ariaLabel) {
+            layer.setAttribute('aria-label', ariaLabel);
+        } else {
+            layer.removeAttribute('aria-label');
         }
     },
 

@@ -50,9 +50,49 @@ describe('AbstractInputView rendering', () => {
         assert.equal(description.textContent, 'Your full name');
     });
 
+    test('names the control with ariaLabel, keeping inputAttributes', () => {
+        const view = mount(new Input({ ariaLabel: 'Search' }));
+        const input = view._domControl;
+        assert.equal(input.getAttribute('aria-label'), 'Search');
+        assert.equal(input.getAttribute('autocomplete'), 'ignore');
+        view.set('ariaLabel', 'Find');
+        flush();
+        assert.equal(input.getAttribute('aria-label'), 'Find');
+        view.set('ariaLabel', null);
+        flush();
+        assert.equal(input.hasAttribute('aria-label'), false);
+        view.detach();
+    });
+
     test('omits label and description when not set', () => {
         const view = new Input().render();
         assert.deepEqual(childElements(view.get('layer')), [view._domControl]);
+    });
+
+    test('links the help without dropping other descriptions', () => {
+        const Described = Class({
+            Name: 'Described',
+            Extends: Input,
+            drawControl() {
+                const input = Input.prototype.drawControl.call(this);
+                input.setAttribute('aria-describedby', 'summary');
+                return input;
+            },
+        });
+        const plain = new Described().render();
+        assert.equal(
+            plain._domControl.getAttribute('aria-describedby'),
+            'summary',
+        );
+        const view = new Described({ description: 'Help' }).render();
+        const control = view._domControl;
+        const helpId = control.nextSibling.id;
+        assert.equal(
+            control.getAttribute('aria-describedby'),
+            `summary ${helpId}`,
+        );
+        view.linkHelp(null);
+        assert.equal(control.getAttribute('aria-describedby'), 'summary');
     });
 
     test('applies inputAttributes to the control', () => {

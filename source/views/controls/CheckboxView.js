@@ -24,8 +24,8 @@ const CheckboxView = Class({
 
     baseClassName: 'v-Checkbox',
 
-    drawControl() {
-        const control = CheckboxView.parent.drawControl.call(this);
+    drawControl(label) {
+        const control = CheckboxView.parent.drawControl.call(this, label);
         this.redrawIsIndeterminate();
         return control;
     },

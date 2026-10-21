@@ -30,6 +30,7 @@ const SearchInputView = Class({
         const control = this.drawControl();
 
         this.redrawInputAttributes(layer);
+        this.redrawAriaLabel(layer);
         this.redrawTabIndex(layer);
         this.redrawTooltip(layer);
 
