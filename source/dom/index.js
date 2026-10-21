@@ -1,3 +1,4 @@
+export { announce } from './announce.js';
 export { lookupKey, isClickModified } from './DOMEvent.js';
 export {
     forView,

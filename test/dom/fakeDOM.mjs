@@ -86,6 +86,9 @@ class Node extends EventTarget {
         node.parentNode = null;
         return node;
     }
+    remove() {
+        this.parentNode?.removeChild(this);
+    }
     get textContent() {
         return this.childNodes.map((child) => child.textContent).join('');
     }
@@ -97,6 +100,9 @@ class Node extends EventTarget {
         if (text) {
             this.appendChild(this.ownerDocument.createTextNode(text));
         }
+    }
+    get isConnected() {
+        return ancestorsOf(this).includes(this.ownerDocument);
     }
     compareDocumentPosition(other) {
         if (other === this) {
@@ -185,6 +191,20 @@ class Element extends Node {
         Object.assign(this._rect, rect);
         return this;
     }
+    // Only '[attr="value"]' selectors.
+    closest(selector) {
+        const [, name, value] = /^\[([\w-]+)="([^"]*)"\]$/.exec(selector);
+        for (let node = this; node && node.nodeType === 1; ) {
+            if (node.getAttribute(name) === value) {
+                return node;
+            }
+            node = node.parentNode;
+        }
+        return null;
+    }
+    focus() {
+        this.ownerDocument.activeElement = this;
+    }
 }
 
 class Document extends Node {
@@ -202,6 +222,7 @@ class Document extends Node {
         this.appendChild(this.documentElement);
         this.documentElement.appendChild(this.head);
         this.documentElement.appendChild(this.body);
+        this.activeElement = this.body;
     }
     createElement(tagName) {
         return new Element(this, tagName);
