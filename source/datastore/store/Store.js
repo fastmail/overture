@@ -354,6 +354,9 @@ const Store = Class({
         // accountId -> { status, clientState, serverState, ... }
         // (An account MUST be added before attempting to use the store.)
         this._accounts = new Map();
+        // Types fetched with fetchAll for every account; fetched for an
+        // account too when it gains the type's data group.
+        this._typesFetchedForAllAccounts = new Set();
 
         Store.parent.constructor.apply(this, arguments);
 
@@ -455,6 +458,7 @@ const Store = Class({
         // you can still handle all of your bindings declaratively, rather than
         // having to wait until you have loaded the accounts.
         const replaceAccountId = data.replaceAccountId;
+        let addedDataGroups = [];
         let account;
         if (replaceAccountId && (account = _accounts.get(replaceAccountId))) {
             if (data.accountCapabilities) {
@@ -467,7 +471,16 @@ const Store = Class({
                 }
             }
             _accounts.delete(replaceAccountId);
-        } else if (!(account = _accounts.get(accountId))) {
+        } else if ((account = _accounts.get(accountId))) {
+            const oldCapabilities = account.accountCapabilities;
+            const newCapabilities = data.accountCapabilities;
+            if (newCapabilities) {
+                account.accountCapabilities = newCapabilities;
+                addedDataGroups = Object.keys(newCapabilities).filter(
+                    (dataGroup) => !(dataGroup in oldCapabilities),
+                );
+            }
+        } else {
             account = {
                 accountCapabilities: data.accountCapabilities,
                 // Type -> status
@@ -492,8 +505,17 @@ const Store = Class({
                 // to avoid fetching updates to related types during the process
                 ignoreServerState: false,
             };
+            addedDataGroups = Object.keys(data.accountCapabilities || {});
         }
         _accounts.set(accountId, account);
+
+        if (addedDataGroups.length) {
+            for (const Type of this._typesFetchedForAllAccounts) {
+                if (addedDataGroups.includes(Type.dataGroup)) {
+                    this.fetchAll(accountId, Type);
+                }
+            }
+        }
 
         return this;
     },
@@ -1560,6 +1582,7 @@ const Store = Class({
             force = Type;
             Type = accountId;
 
+            this._typesFetchedForAllAccounts.add(Type);
             for (const [id, account] of this._accounts) {
                 if (id && Type.dataGroup in account.accountCapabilities) {
                     this.fetchAll(id, Type, force);
