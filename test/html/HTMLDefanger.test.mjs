@@ -322,6 +322,42 @@ describe('HTMLDefanger', () => {
         );
     });
 
+    const baseURLsSeen = (html) => {
+        const seen = [];
+        const recordBase = (name, value, node, nodeName, config) => {
+            seen.push(config.baseURL);
+            return true;
+        };
+        defang(html, { onAttribute: [recordBase] });
+        return seen;
+    };
+
+    test('exposes the first <base href> to later attributes', () => {
+        assert.deepEqual(
+            baseURLsSeen(
+                '<p title=a>a</p><base><base href="https://a.example/x/">' +
+                    '<base href="https://b.example/"><p title=b>b</p>',
+            ),
+            [null, 'https://a.example/x/'],
+        );
+    });
+
+    test('ignores a <base href> that is not an absolute http(s) URL', () => {
+        for (const href of ['http://[', '/x/', 'data:text/html,x']) {
+            assert.deepEqual(
+                baseURLsSeen(`<base href="${href}"><p title=a>a</p>`),
+                [null],
+            );
+        }
+    });
+
+    test('resets baseURL for each document', () => {
+        const defanger = new HTMLDefanger();
+        defanger.defang('<base href="https://a.example/"><p>a</p>', HTML);
+        defanger.defang('<p>b</p>', HTML);
+        assert.equal(defanger.baseURL, null);
+    });
+
     test('leaves no name a form remembers shadowing it in the output', () => {
         const root = new HTMLDefanger().defang(
             '<form><input name=nodeType></form>',

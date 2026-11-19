@@ -1,6 +1,6 @@
 /*global DOMParser, Element, Node, document, HTMLButtonElement,
     HTMLFieldSetElement, HTMLInputElement, HTMLObjectElement, HTMLOutputElement,
-    HTMLSelectElement, HTMLTextAreaElement */
+    HTMLSelectElement, HTMLTextAreaElement, URL */
 
 // A <form> exposes its named controls as properties, shadowing any DOM
 // method or property of the same name, and the document likewise exposes
@@ -12,6 +12,18 @@ const getNamespaceURI = getterFor(Element, 'namespaceURI');
 const getAttribute = Element.prototype.getAttribute;
 const removeAttribute = Element.prototype.removeAttribute;
 const getElementsByTagName = document.getElementsByTagName;
+
+// A base href that isn't an absolute http(s) URL resolves against, or falls
+// back to, the document's own URL, which is ours, not the sender's.
+const parseBaseURL = (href) => {
+    href = href.trim();
+    try {
+        const url = new URL(href.startsWith('//') ? 'https:' + href : href);
+        return /^https?:$/.test(url.protocol) ? url.href : null;
+    } catch {
+        return null;
+    }
+};
 
 /**
     All untrusted HTML (i.e. anything that's not a static string we wrote) MUST go through HTMLDefanger before being inserted into the DOM. The defang method returns a DOM node or fragment, which you can append directly.
@@ -580,6 +592,9 @@ class HTMLDefanger {
         this.onElement = [];
         this.onAttribute = [];
         this.returnType = DOM;
+        // The sender's base URL, as set by the first <base href> found so
+        // far in the document, or null; onAttribute callbacks may read it.
+        this.baseURL = null;
         Object.assign(this, mixin);
     }
 
@@ -610,6 +625,7 @@ class HTMLDefanger {
         );
         let idsStripped = false;
         let baseNode = null;
+        this.baseURL = null;
         let currentNode;
         while ((currentNode = nodeIterator.nextNode())) {
             // A form's nodeName may be shadowed until its controls' ids are
@@ -641,8 +657,18 @@ class HTMLDefanger {
                     }
                     continue;
                 }
-                if (!baseNode && nodeName === 'BASE') {
+                // Only the first <base> with an href applies. Keep it until
+                // the end so the parsed URLs of later nodes still resolve
+                // against it.
+                if (
+                    !baseNode &&
+                    nodeName === 'BASE' &&
+                    getAttribute.call(currentNode, 'href') !== null
+                ) {
                     baseNode = currentNode;
+                    this.baseURL = parseBaseURL(
+                        getAttribute.call(currentNode, 'href'),
+                    );
                 } else {
                     currentNode.remove();
                 }
