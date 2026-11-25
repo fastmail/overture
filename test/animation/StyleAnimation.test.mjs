@@ -181,6 +181,48 @@ describe('StyleAnimation', () => {
         assert.equal(object.animating, 0);
     });
 
+    test('carries on when asked to animate to the styles it is heading to', () => {
+        const { element, object, animation } = setup({ top: 0, opacity: 0 });
+        animation.animate({ top: 100, opacity: 1 }, 100, ease);
+        const first = element.animations[0];
+        first.currentTime = 50;
+
+        animation.animate({ top: '100px', opacity: 1 }, 200, linear);
+
+        assert.equal(first.isCancelled, false);
+        assert.equal(element.animations.length, 1);
+        assert.equal(animation.duration, 100, 'duration unchanged');
+        assert.equal(animation.ease, ease, 'easing unchanged');
+
+        first.finish();
+        assert.deepEqual(object.events, ['will', 'did']);
+        assert.equal(object.animating, 0);
+    });
+
+    test('retargets when only a deferred end style differs', () => {
+        const { element, animation } = setup({
+            display: 'block',
+            opacity: 1,
+        });
+        animation.animate({ display: 'none', opacity: 0 }, 200);
+        animation.animate({ display: 'block', opacity: 0 }, 200);
+        assert.equal(element.animations[0].isCancelled, true);
+        animation.stop();
+        assert.equal(element.style.display, undefined, 'never hidden');
+    });
+
+    test('retargets when a style is added or removed', () => {
+        const { element, animation } = setup({ opacity: 0 });
+        animation.animate({ opacity: 1 }, 100, linear);
+        animation.animate({ opacity: 1, zIndex: 2 }, 100, linear);
+        assert.equal(element.animations[0].isCancelled, true);
+        assert.equal(element.style.zIndex, 2);
+
+        animation.animate({ opacity: 1 }, 100, linear);
+        assert.equal(element.style.zIndex, null);
+        animation.stop();
+    });
+
     test('reports an interrupted property when the next one finishes', () => {
         const { element, object, animation } = setup({
             height: 'auto',

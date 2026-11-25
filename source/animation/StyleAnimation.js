@@ -589,7 +589,8 @@ class StyleAnimation {
         Method: O.StyleAnimation#animate
 
         Animate the element to the given styles. If an animation is already
-        in progress it is stopped, and the new one starts from wherever the
+        in progress towards exactly these styles, it carries on unchanged.
+        Otherwise it is stopped, and the new one starts from wherever the
         element had got to. The object is not told the interrupted animation
         finished: to it, the two are one continuous animation. If there is
         nothing left to animate, it is told after this returns.
@@ -606,6 +607,11 @@ class StyleAnimation {
     animate(styles, duration, easing) {
         const element = this.element;
         const wasRunning = this.isRunning;
+        // Restarting would begin the easing again from the current point,
+        // visibly jolting the motion, for no change in where it ends up.
+        if (wasRunning && this._isHeadingTo(styles)) {
+            return this;
+        }
         const interrupted = wasRunning ? this.animated : [];
         if (wasRunning) {
             this._interrupt();
@@ -815,6 +821,32 @@ class StyleAnimation {
                 yield { property, from: previous, to };
             }
         }
+    }
+
+    _isHeadingTo(styles) {
+        const target = { ...this.current, ...this._endStyles };
+        for (const property in target) {
+            if (
+                target[property] !== undefined &&
+                styles[property] === undefined
+            ) {
+                return false;
+            }
+        }
+        for (const property in styles) {
+            const to = styles[property];
+            if (to === undefined) {
+                continue;
+            }
+            const end = target[property];
+            if (
+                end === undefined ||
+                cssString(property, end) !== cssString(property, to)
+            ) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // Stop part way through, leaving the element where it visually is. The
