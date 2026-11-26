@@ -33,6 +33,8 @@ const sniffContentType = (type, name) => {
             } else if (/\.xlsx$/i.test(name)) {
                 type =
                     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+            } else if (/\.eml$/i.test(name)) {
+                type = 'message/rfc822';
             }
             break;
     }
