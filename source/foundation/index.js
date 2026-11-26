@@ -21,6 +21,7 @@ export {
     queueFn,
     invoke,
     invokeInNextEventLoop,
+    invokeInBackground,
     invokeInNextFrame,
     invokeAfterDelay,
     invokePeriodically,

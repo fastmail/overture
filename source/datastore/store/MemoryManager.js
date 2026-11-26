@@ -1,6 +1,6 @@
 import {
     invokeAfterDelay,
-    invokeInNextEventLoop,
+    invokeInBackground,
 } from '../../foundation/RunLoop.js';
 import { Query } from '../query/Query.js';
 import { Record } from '../record/Record.js';
@@ -143,7 +143,7 @@ class MemoryManager {
 
         // Yield between examining types so we don't hog the event queue.
         if (index) {
-            invokeInNextEventLoop(this.cleanup, this);
+            invokeInBackground(this.cleanup, this);
         } else {
             this._isRunning = false;
         }

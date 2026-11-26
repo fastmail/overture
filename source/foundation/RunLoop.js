@@ -1,5 +1,5 @@
 /*global document, setTimeout, clearTimeout, requestAnimationFrame,
-    console, window, queueMicrotask */
+    console, window, queueMicrotask, scheduler */
 
 import { Heap } from './Heap.js';
 
@@ -59,6 +59,18 @@ const parentsBeforeChildren = (a, b) => {
 
 let frameStartTime = 0;
 let mayRedraw = false;
+
+// Timers get clamped to a minimum delay once nested, which a chain of
+// next-event-loop calls quickly reaches; scheduled tasks don't, and can be
+// prioritised.
+const postTask =
+    typeof scheduler !== 'undefined' && scheduler.postTask
+        ? (fn, priority) => {
+              scheduler.postTask(fn, { priority });
+          }
+        : (fn) => {
+              setTimeout(fn, 0);
+          };
 
 /**
     Property (private): O.RunLoop._queueOrder
@@ -309,9 +321,26 @@ const invoke = (fn, bind, args) => {
 */
 const invokeInNextEventLoop = (fn, bind, allowDups) => {
     if (!_queues.nextLoop.length) {
-        setTimeout(nextLoop, 0);
+        postTask(nextLoop, 'user-visible');
     }
     return addToQueue('nextLoop', fn, bind, allowDups);
+};
+
+/**
+    Method: O.RunLoop.invokeInBackground
+
+    Use this to invoke a function in a new browser event loop, at a lower
+    priority than user input, rendering and other queued work. Where the
+    browser has no task priorities, this is the same as
+    <O.RunLoop.invokeInNextEventLoop>, except calls are not merged.
+
+    Parameters:
+        fn   - {Function} The function to invoke.
+        bind - {Object} (optional) The object to make the 'this' parameter
+                when the function is invoked.
+*/
+const invokeInBackground = (fn, bind) => {
+    postTask(() => invoke(fn, bind), 'background');
 };
 
 /**
@@ -528,6 +557,7 @@ export {
     queueFn,
     invoke,
     invokeInNextEventLoop,
+    invokeInBackground,
     invokeInNextFrame,
     invokeAfterDelay,
     invokePeriodically,
