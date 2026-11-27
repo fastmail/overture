@@ -39,15 +39,9 @@ describe('runeAt', () => {
         assert.equal(runeAt('\uD83Dx', 0), '');
     });
 
-    test(
-        'returns an empty string for a low surrogate after a non-surrogate',
-        {
-            todo: 'runeAt never checks the char before a low surrogate is a high surrogate, so it returns "x\\uDE00"',
-        },
-        () => {
-            assert.equal(runeAt('x\uDE00', 1), '');
-        },
-    );
+    test('returns an empty string for a low surrogate after a non-surrogate', () => {
+        assert.equal(runeAt('x\uDE00', 1), '');
+    });
 });
 
 describe('formatString', () => {

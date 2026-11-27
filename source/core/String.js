@@ -33,7 +33,8 @@ const runeAt = (string, index) => {
         }
         // Low surrogate (0xDC00 <= code && code <= 0xDFFF)
     } else {
-        if (index === 0) {
+        code = string.charCodeAt(index - 1);
+        if (!(0xd800 <= code && code <= 0xdbff)) {
             // Low surrogate without preceding high surrogate
             return '';
         }
