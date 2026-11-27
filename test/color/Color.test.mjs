@@ -258,13 +258,9 @@ describe('cssColorRegEx', () => {
         assert.equal(findColors('blueish redder goldenrods'), null);
     });
 
-    test(
-        'does not match a 7 digit hex value',
-        { todo: 'the hex alternative allows 3+4 digits and has no boundary' },
-        () => {
-            assert.equal(findColors('#1234567'), null);
-        },
-    );
+    test('does not match a 7 digit hex value', () => {
+        assert.equal(findColors('#1234567'), null);
+    });
 
     test('every named colour is matched', () => {
         for (const name of Object.keys(cssColorNames)) {

@@ -194,7 +194,7 @@ const cssColorNames = {
 };
 
 const cssColorRegEx = new RegExp(
-    '#(?:[0-9a-f]{3,4}){1,2}|(?:rgb|hsl)a?\\(.*?\\)|\\b(?:' +
+    '#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\\b|(?:rgb|hsl)a?\\(.*?\\)|\\b(?:' +
         Object.keys(cssColorNames).join('|') +
         ')\\b',
     'ig',
