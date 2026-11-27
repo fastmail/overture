@@ -16,6 +16,15 @@ const linkRegExp = new RegExp(
     'gi',
 );
 
+// The address needs encoding, but the query is already in mailto: form.
+const mailtoHref = (emailAndQuery) => {
+    const queryIndex = emailAndQuery.indexOf('?');
+    const address =
+        queryIndex === -1 ? emailAndQuery : emailAndQuery.slice(0, queryIndex);
+    const query = queryIndex === -1 ? '' : emailAndQuery.slice(queryIndex);
+    return 'mailto:' + encodeURIComponent(address).replace(/%40/g, '@') + query;
+};
+
 const escapeHTMLPreservingWS = (string) => {
     return escapeHTML(string).replace(/ (?=(?: |$))/g, '&nbsp;');
 };
@@ -50,11 +59,7 @@ const toHTML = (plainText, style) => {
                             ? /^(?:ht|f)tps?:/i.test(match[1])
                                 ? match[1]
                                 : 'http://' + match[1]
-                            : 'mailto:' +
-                                  encodeURIComponent(match[0]).replace(
-                                      /%40/g,
-                                      '@',
-                                  ),
+                            : mailtoHref(match[0]),
                     ).replace(/"/g, '&quot;');
                     lineAsHTML += '">';
                     lineAsHTML += escapeHTMLPreservingWS(

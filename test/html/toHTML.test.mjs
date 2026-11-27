@@ -63,18 +63,10 @@ describe('toHTML', () => {
         );
     });
 
-    test(
-        'keeps the query of a mailto: link',
-        {
-            todo:
-                'the whole match, query included, goes through ' +
-                'encodeURIComponent, so ? and = become part of the address',
-        },
-        () => {
-            const html = toHTML('joe@example.com?subject=Hello');
-            assert.match(html, /href="mailto:joe@example\.com\?subject=Hello"/);
-        },
-    );
+    test('keeps the query of a mailto: link', () => {
+        const html = toHTML('joe@example.com?subject=Hello');
+        assert.match(html, /href="mailto:joe@example\.com\?subject=Hello"/);
+    });
 
     test('links several things on one line', () => {
         const html = withSpaces(toHTML('a@example.com or example.org'));
