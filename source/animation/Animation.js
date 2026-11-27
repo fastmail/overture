@@ -38,44 +38,47 @@ const nextFrame = function () {
         for (let i = length - 1; i >= 0; i -= 1) {
             const objAnimations = anims[i];
             const objLength = objAnimations.length;
-            const hasMultiple = i > 1;
+            const hasMultiple = objLength > 1;
             let object;
             if (hasMultiple) {
                 object = objAnimations[0].object;
                 object.beginPropertyChanges();
             }
-            for (let j = objLength - 1; j >= 0; j -= 1) {
-                const animation = objAnimations[j];
-                let animTime = animation.startTime;
-                // We start the animation clock at the first frame *after* the
-                // animation begins. This is because there are often a lot of
-                // changes happening as well as the animation beginning, and
-                // it's better to start the animation a frame later than have
-                // a slow first frame and thus stuttery start to the animation
-                if (animTime <= 0) {
-                    if (!animTime) {
-                        animation.startTime = -1;
-                        continue;
+            try {
+                for (let j = objLength - 1; j >= 0; j -= 1) {
+                    const animation = objAnimations[j];
+                    let animTime = animation.startTime;
+                    // We start the animation clock at the first frame *after* the
+                    // animation begins. This is because there are often a lot of
+                    // changes happening as well as the animation beginning, and
+                    // it's better to start the animation a frame later than have
+                    // a slow first frame and thus stuttery start to the animation
+                    if (animTime <= 0) {
+                        if (!animTime) {
+                            animation.startTime = -1;
+                            continue;
+                        }
+                        animation.startTime = animTime = time;
                     }
-                    animation.startTime = animTime = time;
+                    animTime = time - animTime;
+                    const duration = animation.duration;
+                    if (animTime < duration && !reduceMotion) {
+                        animation.drawFrame(
+                            // Normalised position along timeline [0..1].
+                            animation.ease(animTime / duration),
+                            // Normalised time animation has been running.
+                            animTime,
+                            false,
+                        );
+                    } else {
+                        animation.drawFrame(1, duration, true);
+                        animation.stop();
+                    }
                 }
-                animTime = time - animTime;
-                const duration = animation.duration;
-                if (animTime < duration && !reduceMotion) {
-                    animation.drawFrame(
-                        // Normalised position along timeline [0..1].
-                        animation.ease(animTime / duration),
-                        // Normalised time animation has been running.
-                        animTime,
-                        false,
-                    );
-                } else {
-                    animation.drawFrame(1, duration, true);
-                    animation.stop();
+            } finally {
+                if (hasMultiple) {
+                    object.endPropertyChanges();
                 }
-            }
-            if (hasMultiple) {
-                object.endPropertyChanges();
             }
         }
     }

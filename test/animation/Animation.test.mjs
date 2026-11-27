@@ -6,6 +6,7 @@ import { Easing, reducedMotionQuery } from './helpers.mjs';
 const { Animation, prefersReducedMotion } =
     await import('../../source/animation/Animation.js');
 const { Obj } = await import('../../source/foundation/Object.js');
+const RunLoop = await import('../../source/foundation/RunLoop.js');
 
 const { linear } = Easing;
 
@@ -190,32 +191,57 @@ describe('Animation', () => {
         );
     });
 
-    test(
-        'batches the property changes when one object animates two properties',
-        {
-            todo:
-                'nextFrame tests i > 1 (index in the global list) rather ' +
-                'than the number of animations on the object, so the ' +
-                'changes are not batched',
-        },
-        () => {
-            const object = makeObject({ y: 0 });
-            const seen = [];
-            object.addObserverForKey(
-                'y',
-                {
-                    yDidChange: () => seen.push(object.get('x')),
-                },
-                'yDidChange',
-            );
-            new Animation({ object, property: 'x' }).animate(100, 100, linear);
-            new Animation({ object, property: 'y' }).animate(100, 100, linear);
-            begin(1000);
-            frame(1050);
-            // Observers of y see x already updated for the same frame.
-            assert.equal(seen.at(-1), 50);
-        },
-    );
+    test('batches the property changes when one object animates two properties', () => {
+        const object = makeObject({ y: 0 });
+        const seen = [];
+        object.addObserverForKey(
+            'y',
+            {
+                yDidChange: () => seen.push(object.get('x')),
+            },
+            'yDidChange',
+        );
+        new Animation({ object, property: 'x' }).animate(100, 100, linear);
+        new Animation({ object, property: 'y' }).animate(100, 100, linear);
+        begin(1000);
+        frame(1050);
+        // Observers of y see x already updated for the same frame.
+        assert.equal(seen.at(-1), 50);
+    });
+
+    test('ends the batch if an animation throws', () => {
+        const object = makeObject({ y: 0 });
+        let hasThrown = false;
+        new Animation({ object, property: 'x' }).animate(100, 100, linear);
+        new Animation({
+            object,
+            prepare: () => true,
+            drawFrame() {
+                if (!hasThrown) {
+                    hasThrown = true;
+                    throw new Error('drawFrame failed');
+                }
+            },
+        }).animate('anything', 100, linear);
+        const errors = [];
+        const didError = RunLoop.didError;
+        RunLoop.setDidError((error) => errors.push(error.message));
+        try {
+            frame(984);
+            frame(1000);
+        } finally {
+            RunLoop.setDidError(didError);
+        }
+        assert.deepEqual(errors, ['drawFrame failed']);
+        const seen = [];
+        object.addObserverForKey(
+            'y',
+            { yDidChange: () => seen.push(object.get('y')) },
+            'yDidChange',
+        );
+        object.set('y', 1);
+        assert.deepEqual(seen, [1]);
+    });
 
     test('jumps to the end when the user prefers reduced motion', () => {
         assert.equal(prefersReducedMotion(), false);
