@@ -171,9 +171,19 @@ Date.prototype.relativeToByDay = function (date) {
         date = new Date();
     }
 
-    const duration = date - this;
-    if (duration < 1000 * 60 * 60 * 24) {
+    // Count calendar days in UTC, where every day is 24h long.
+    const days =
+        (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) -
+            Date.UTC(this.getFullYear(), this.getMonth(), this.getDate())) /
+        (1000 * 60 * 60 * 24);
+    if (days < 1) {
         return loc('Today').toLocaleLowerCase();
+    }
+    if (days < 7 * 6) {
+        return loc(
+            '{value1} ago',
+            formatDuration(days * 1000 * 60 * 60 * 24, true),
+        );
     }
 
     return this.relativeTo(date, true, true);

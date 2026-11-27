@@ -133,18 +133,10 @@ describe('Date#relativeToByDay', () => {
         assert.equal(ago(11 * HOUR), 'today');
     });
 
-    test(
-        'counts a time on the previous calendar day as a day ago',
-        {
-            todo:
-                'under 24 hours is always "today", so 13:00 yesterday is ' +
-                '"today" while 11:00 yesterday is "1 day ago"',
-        },
-        () => {
-            assert.equal(ago(25 * HOUR), '1 day ago');
-            assert.equal(ago(23 * HOUR), '1 day ago');
-        },
-    );
+    test('counts a time on the previous calendar day as a day ago', () => {
+        assert.equal(ago(25 * HOUR), '1 day ago');
+        assert.equal(ago(23 * HOUR), '1 day ago');
+    });
 
     test('counts approximate days beyond that', () => {
         assert.equal(ago(2 * DAY), '2 days ago');
