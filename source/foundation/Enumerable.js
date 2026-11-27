@@ -487,12 +487,16 @@ const Enumerable = {
     */
     slice(start = 0, end) {
         const length = this.get('length');
-        if (!end) {
+        start =
+            start < 0 ? Math.max(0, length + start) : Math.min(start, length);
+        if (end === undefined) {
             end = length;
         } else if (end < 0) {
             end = Math.max(0, length + end);
+        } else {
+            end = Math.min(end, length);
         }
-        const array = new Array(end - start);
+        const array = new Array(Math.max(0, end - start));
         for (let i = start, l = end; i < l; i += 1) {
             array[i - start] = this.getObjectAt(i);
         }

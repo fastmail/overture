@@ -221,26 +221,15 @@ describe('Enumerable', () => {
         assert.deepEqual(list.slice(0, -10), []);
     });
 
-    test(
-        'slice with an end of 0 is empty',
-        {
-            todo: 'Enumerable.js slice treats end=0 as "not given" (`!end`) and returns everything',
-        },
-        () => {
-            assert.deepEqual(makeEnumerable(['a', 'b']).slice(0, 0), []);
-        },
-    );
+    test('slice with an end of 0 is empty', () => {
+        assert.deepEqual(makeEnumerable(['a', 'b']).slice(0, 0), []);
+    });
 
-    test(
-        'slice with a negative start counts from the end',
-        {
-            todo: 'Enumerable.js slice does not normalise a negative start, producing holes/undefined',
-        },
-        () => {
-            assert.deepEqual(makeEnumerable(['a', 'b', 'c']).slice(-2), [
-                'b',
-                'c',
-            ]);
-        },
-    );
+    test('slice with a negative start counts from the end', () => {
+        assert.deepEqual(makeEnumerable(['a', 'b', 'c']).slice(-2), ['b', 'c']);
+    });
+
+    test('slice with an end past the length stops at the last item', () => {
+        assert.deepEqual(makeEnumerable(['a', 'b']).slice(1, 5), ['b']);
+    });
 });
