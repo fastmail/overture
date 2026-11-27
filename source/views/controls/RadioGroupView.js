@@ -242,10 +242,12 @@ const RadioGroupView = Class({
 
         control.checked = isChecked;
         control.tabIndex = this.get('tabIndex');
-        nearest(
-            control,
-            (node) => node.parentNode === optionsNode,
-        ).classList.add('is-checked');
+        if (isChecked) {
+            nearest(
+                control,
+                (node) => node.parentNode === optionsNode,
+            ).classList.add('is-checked');
+        }
         if (this.get('isFocused')) {
             control.focus();
         }

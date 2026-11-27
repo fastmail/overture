@@ -135,25 +135,19 @@ describe('RadioGroupView state', () => {
         unmount(view);
     });
 
-    test(
-        'a value matching no option leaves every option unchecked',
-        {
-            todo: 'redrawValue adds is-checked to the first option even when it is not checked',
-        },
-        () => {
-            const view = mount(
-                new RadioGroupView({ options: OPTIONS, value: 'm' }),
-            );
-            view.set('value', 'xl');
-            flush();
-            assert.deepEqual(
-                inputs(view).map((input) => input.checked),
-                [false, false, false],
-            );
-            assert.deepEqual(checkedLabels(view), []);
-            unmount(view);
-        },
-    );
+    test('a value matching no option leaves every option unchecked', () => {
+        const view = mount(
+            new RadioGroupView({ options: OPTIONS, value: 'm' }),
+        );
+        view.set('value', 'xl');
+        flush();
+        assert.deepEqual(
+            inputs(view).map((input) => input.checked),
+            [false, false, false],
+        );
+        assert.deepEqual(checkedLabels(view), []);
+        unmount(view);
+    });
 
     test('isDisabled and name changes apply to every radio', () => {
         const view = mount(
