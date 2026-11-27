@@ -406,6 +406,11 @@ const interpreter = {
                 }
             }
         } else if (day) {
+            if (searchMethod & PAST && day > currentDay) {
+                date.setMonth(date.getMonth() - 1);
+            } else if (searchMethod & FUTURE && day < currentDay) {
+                date.setMonth(date.getMonth() + 1);
+            }
             year = date.getFullYear();
             month = date.getMonth();
             date.setDate(day);
@@ -431,10 +436,6 @@ const interpreter = {
                     date.setMonth(month);
                     date.setDate(day);
                 }
-            } else if (searchMethod & PAST && day > currentDay) {
-                date.setMonth(month - 1);
-            } else if (searchMethod & FUTURE && day < currentDay) {
-                date.setMonth(month + 1);
             }
         } else if (hasMonth) {
             year = date.getFullYear();

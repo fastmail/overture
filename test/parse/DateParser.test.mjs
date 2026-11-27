@@ -149,17 +149,9 @@ describe('date: weekdays', () => {
         assert.deepEqual(ymd(date('last saturday 13')), [2025, 12, 13]);
     });
 
-    test(
-        'a weekday and day in the past is not later this month',
-        {
-            todo:
-                'only searches other months if this month does not match, ' +
-                'so "last friday 13" on Wed 11 March gives Fri 13 March',
-        },
-        () => {
-            assert.deepEqual(ymd(date('last friday 13')), [2026, 2, 13]);
-        },
-    );
+    test('a weekday and day in the past is not later this month', () => {
+        assert.deepEqual(ymd(date('last friday 13')), [2026, 2, 13]);
+    });
 
     test('a weekday, day and month finds a year where they coincide', () => {
         assert.deepEqual(ymd(date('tuesday 4 march')), [2031, 3, 4]);
