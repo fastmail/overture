@@ -10,6 +10,14 @@ const isLeapYear = function (year) {
 };
 const daysInMonths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
+// Like Date.UTC, but without mapping years 0–99 to 1900–1999.
+const toUTCTime = (year, month, day, hours, minutes, seconds, ms) => {
+    const date = new Date(0);
+    date.setUTCFullYear(year, month, day);
+    date.setUTCHours(hours, minutes, seconds, ms);
+    return date.getTime();
+};
+
 const dateFormat =
     /^(\d{4}|[+-]\d{6})(?:-(\d{2})(?:-(\d{2}))?)?(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{3}))?)?(?:Z|(?:([+-])(\d{2})(?::(\d{2}))?)?)?)?$/;
 
@@ -47,7 +55,7 @@ Object.assign(Date, {
         const results = value ? dateFormat.exec(value) : null;
         return results
             ? new Date(
-                  Date.UTC(
+                  toUTCTime(
                       +results[1] || 0, // Year
                       (+results[2] || 1) - 1, // Month
                       +results[3] || 1, // Day

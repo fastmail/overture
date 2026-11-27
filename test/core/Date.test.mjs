@@ -89,16 +89,12 @@ describe('Date.fromJSON', () => {
         assert.equal(Date.fromJSON('2024-03-05T14:07:09Zjunk'), null);
     });
 
-    test(
-        'keeps years below 100 as they are',
-        { todo: 'Date.UTC maps years 0–99 to 1900–1999' },
-        () => {
-            assert.equal(
-                Date.fromJSON('0050-06-01T00:00:00Z').getUTCFullYear(),
-                50,
-            );
-        },
-    );
+    test('keeps years below 100 as they are', () => {
+        assert.equal(
+            Date.fromJSON('0050-06-01T00:00:00Z').getUTCFullYear(),
+            50,
+        );
+    });
 });
 
 describe('Date static helpers', () => {
