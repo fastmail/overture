@@ -413,13 +413,9 @@ describe('Date#format', () => {
             assert.equal(date.format('%z'), '+05:30');
         });
 
-        test(
-            '%z gives +00:00 when formatting in UTC',
-            { todo: '%z always uses the local getTimezoneOffset()' },
-            () => {
-                assert.equal(date.format('%H:%M %z', true), '14:07 +00:00');
-            },
-        );
+        test('%z gives +00:00 when formatting in UTC', () => {
+            assert.equal(date.format('%H:%M %z', true), '14:07 +00:00');
+        });
 
         test('locale representations honour the utc flag', () => {
             assert.equal(utc(2024, 2, 5, 20).format('%x', true), '05/03/2024');

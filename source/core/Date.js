@@ -627,7 +627,9 @@ Object.assign(Date.prototype, {
                                   : date.getFullYear();
                           case 'z': {
                               // Timezone offset
-                              let offset = Math.round(date.getTimezoneOffset());
+                              let offset = utc
+                                  ? 0
+                                  : Math.round(date.getTimezoneOffset());
                               const sign = offset > 0 ? '-' : '+';
                               offset = Math.abs(offset);
                               const hoursOffset = ~~(offset / 60);
