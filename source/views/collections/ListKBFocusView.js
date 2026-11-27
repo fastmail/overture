@@ -101,8 +101,9 @@ const ListKBFocusView = Class({
             this.get('isInDocument') &&
             !this._needsRedraw
         ) {
-            const scrollTop = scrollView.get('scrollTop');
+            // getPositionRelativeTo syncs the scroll view's scrollTop first.
             const position = this.getPositionRelativeTo(scrollView);
+            const scrollTop = scrollView.get('scrollTop');
             const top = position.top;
             const above = top - scrollTop;
 

@@ -189,6 +189,15 @@ describe('ListKBFocusView scrolling', () => {
         assert.equal(view.get('distanceFromVisRect'), 0);
     });
 
+    test('uses the scroll position even before a scroll event syncs it', () => {
+        const { view } = setup();
+        const { scrollView } = mountInScrollView(view);
+        // The browser has scrolled, but no scroll event has arrived yet.
+        scrollView.get('layer').scrollTop = 300;
+        view.get('layer').rect.top = 50;
+        assert.equal(view.get('distanceFromVisRect'), 0);
+    });
+
     test('distance below the visible area is positive', () => {
         const { view } = setup();
         mountInScrollView(view);
