@@ -84,7 +84,14 @@ const Enumerable = {
     */
     lastIndexOf(item, from) {
         const l = this.get('length');
-        for (from = from < 0 ? l + from : from || l - 1; from >= 0; from -= 1) {
+        if (from === undefined) {
+            from = l - 1;
+        } else if (from < 0) {
+            from = l + from;
+        } else {
+            from = Math.min(from, l - 1);
+        }
+        for (; from >= 0; from -= 1) {
             if (this.getObjectAt(from) === item) {
                 return from;
             }

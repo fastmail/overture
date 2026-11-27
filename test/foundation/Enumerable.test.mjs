@@ -43,16 +43,10 @@ describe('Enumerable', () => {
         assert.equal(list.lastIndexOf('z'), -1);
     });
 
-    test(
-        'lastIndexOf with a start of 0 only checks the first item',
-        {
-            todo: 'Enumerable.js lastIndexOf treats from=0 as "not given" (`from || l - 1`) and searches the whole list',
-        },
-        () => {
-            const list = makeEnumerable(['a', 'b', 'b']);
-            assert.equal(list.lastIndexOf('b', 0), -1);
-        },
-    );
+    test('lastIndexOf with a start of 0 only checks the first item', () => {
+        const list = makeEnumerable(['a', 'b', 'b']);
+        assert.equal(list.lastIndexOf('b', 0), -1);
+    });
 
     test('binarySearch finds the insertion point in a sorted list', () => {
         const list = makeEnumerable([1, 3, 3, 5, 7]);
