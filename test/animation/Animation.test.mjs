@@ -156,24 +156,16 @@ describe('Animation', () => {
         assert.equal(object.events.length, 2, 'stopping twice is harmless');
     });
 
-    test(
-        'resetting puts the value back to the start',
-        {
-            todo:
-                'reset passes startValue to drawFrame as the position, so ' +
-                'the value becomes start + start * delta',
-        },
-        () => {
-            const object = makeObject({ x: 10 });
-            const animation = new Animation({ object, property: 'x' });
-            animation.animate(20, 100, linear);
-            begin(1000);
-            frame(1050);
-            animation.reset();
-            assert.equal(animation.isRunning, false);
-            assert.equal(object.get('x'), 10);
-        },
-    );
+    test('resetting puts the value back to the start', () => {
+        const object = makeObject({ x: 10 });
+        const animation = new Animation({ object, property: 'x' });
+        animation.animate(20, 100, linear);
+        begin(1000);
+        frame(1050);
+        animation.reset();
+        assert.equal(animation.isRunning, false);
+        assert.equal(object.get('x'), 10);
+    });
 
     test('runs animations on several objects side by side', () => {
         const objects = [makeObject(), makeObject(), makeObject()];

@@ -288,7 +288,7 @@ class Animation {
      */
     reset() {
         if (this.isRunning) {
-            this.drawFrame(this.startValue, this.startTime, false);
+            this.drawFrame(0, 0, false);
             this.stop();
         }
         return this;
