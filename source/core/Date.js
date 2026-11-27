@@ -149,23 +149,23 @@ Object.assign(Date.prototype, {
     /**
         Method: Date#getDayName
 
-        Returns the day of the week for this date in the currently active
-        locale, provided the Localisation module is loaded. If this isn't
-        loaded, it returns the same as Date#getDay().
+        Returns the day of the week for this date in the given locale, or the
+        currently active locale if none is given.
 
         Parameters:
             abbreviate - {Boolean} (optional) If true, the method returns an
                          abbreviated day name instead of the full day name.
             utc        - {Boolean} (optional) If true, the UTC time of this date
                          object will be used when determining the day.
+            locale     - {O.Locale} (optional) The locale to take the name
+                         from.
 
         Returns:
             {String} Localised day name.
     */
-    getDayName(abbreviate, utc) {
-        const names = getLocalised(
-            (abbreviate ? 'abbreviatedD' : 'd') + 'ayNames',
-        );
+    getDayName(abbreviate, utc, locale) {
+        const key = (abbreviate ? 'abbreviatedD' : 'd') + 'ayNames';
+        const names = locale ? locale[key] : getLocalised(key);
         const day = utc ? this.getUTCDay() : this.getDay();
         return names[day];
     },
@@ -173,23 +173,23 @@ Object.assign(Date.prototype, {
     /**
         Method: Date#getMonthName
 
-        Returns the month of the year for this date in the currently active
-        locale, provided the Localisation module is loaded. If this isn't
-        loaded, it returns the same as Date::getMonth().
+        Returns the month of the year for this date in the given locale, or the
+        currently active locale if none is given.
 
         Parameters:
             abbreviate - {Boolean} (optional) If true, the method returns an
                          abbreviated month name instead of the full month name.
             utc        - {Boolean} (optional) If true, the UTC time of this date
                          object will be used when determining the day.
+            locale     - {O.Locale} (optional) The locale to take the name
+                         from.
 
         Returns:
             {String} Localised month name.
     */
-    getMonthName(abbreviate, utc) {
-        const names = getLocalised(
-            (abbreviate ? 'abbreviatedM' : 'm') + 'onthNames',
-        );
+    getMonthName(abbreviate, utc, locale) {
+        const key = (abbreviate ? 'abbreviatedM' : 'm') + 'onthNames';
+        const names = locale ? locale[key] : getLocalised(key);
         const day = utc ? this.getUTCMonth() : this.getMonth();
         return names[day];
     },
@@ -439,12 +439,18 @@ Object.assign(Date.prototype, {
         Parameters:
             format - {String} The pattern to use as a template for the string.
             utc    - {Boolean} Use UTC time.
+            locale - {O.Locale} (optional) The locale to take names and
+                     formats from, if not the active locale.
 
         Returns:
             {String} The formatted date string.
     */
-    format(format, utc) {
+    format(format, utc, locale) {
         const date = this;
+        const formatAs = (type) =>
+            locale
+                ? locale.getFormattedDate(date, type, utc)
+                : localisedDate(date, type, utc);
         return format
             ? format.replace(
                   /%(-)?([%A-Za-z])/g,
@@ -452,23 +458,19 @@ Object.assign(Date.prototype, {
                       switch (character) {
                           case 'a':
                               // Abbreviated day of the week, e.g. 'Mon'.
-                              return date.getDayName(true, utc);
+                              return date.getDayName(true, utc, locale);
                           case 'A':
                               // Full day of the week, e.g. 'Monday'.
-                              return date.getDayName(false, utc);
+                              return date.getDayName(false, utc, locale);
                           case 'b':
                               // Abbreviated month name, e.g. 'Jan'.
-                              return date.getMonthName(true, utc);
+                              return date.getMonthName(true, utc, locale);
                           case 'B':
                               // Full month name, e.g. 'January'.
-                              return date.getMonthName(false, utc);
+                              return date.getMonthName(false, utc, locale);
                           case 'c':
                               // The locale's appropriate date and time representation.
-                              return localisedDate(
-                                  date,
-                                  'fullDateAndTime',
-                                  utc,
-                              );
+                              return formatAs('fullDateAndTime');
                           case 'C':
                               // Century number (00-99).
                               return pad(
@@ -487,7 +489,7 @@ Object.assign(Date.prototype, {
                               );
                           case 'D':
                               // Same as '%m/%d/%y'
-                              return date.format('%m/%d/%y', utc);
+                              return date.format('%m/%d/%y', utc, locale);
                           case 'e':
                               // Day of the month (' 1'-'31'), padded with a space if single
                               // digit.
@@ -498,7 +500,7 @@ Object.assign(Date.prototype, {
                               );
                           case 'h':
                               // Same as '%b'.
-                              return date.getMonthName(true, utc);
+                              return date.getMonthName(true, utc, locale);
                           case 'H':
                               // Hour of the day in 24h clock (00-23).
                               return pad(
@@ -566,14 +568,15 @@ Object.assign(Date.prototype, {
                                   12
                                       ? 'am'
                                       : 'pm';
-                              return getLocalised(str + 'Designator');
+                              const key = str + 'Designator';
+                              return locale ? locale[key] : getLocalised(key);
                           }
                           case 'r':
                               // The time in AM/PM notation: '%I:%M:%S %p'.
-                              return date.format('%I:%M:%S %p', utc);
+                              return date.format('%I:%M:%S %p', utc, locale);
                           case 'R':
                               // The time in 24h notation: '%H:%M'.
-                              return date.format('%H:%M', utc);
+                              return date.format('%H:%M', utc, locale);
                           case 'S':
                               // The second of the minute (00-61)
                               return pad(
@@ -587,7 +590,7 @@ Object.assign(Date.prototype, {
                               return '\t';
                           case 'T':
                               // The time: '%H:%M:%S'.
-                              return date.format('%H:%M:%S', utc);
+                              return date.format('%H:%M:%S', utc, locale);
                           case 'u':
                               // Weekday (1-7) where Monday is 1.
                               return (
@@ -615,10 +618,10 @@ Object.assign(Date.prototype, {
                               return pad(date.getWeekNumber(1, utc), nopad);
                           case 'x':
                               // The locale's appropriate date representation.
-                              return localisedDate(date, 'date', utc);
+                              return formatAs('date');
                           case 'X':
                               // The locale's appropriate time representation.
-                              return localisedDate(date, 'time', utc);
+                              return formatAs('time');
                           case 'y':
                               // Year without century (00-99).
                               return (

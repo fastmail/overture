@@ -155,22 +155,18 @@ describe('Locale#getFormattedDate', () => {
         );
     });
 
-    test(
-        'uses its own day and month names when not the active locale',
-        { todo: 'Date#format always reads names from the active locale' },
-        () => {
-            const de = new Locale({
-                code: 'de',
-                dayNames: ['So', 'Mo', 'Di', 'Mi', 'Donnerstag', 'Fr', 'Sa'],
-                monthNames: ['Jan', 'Feb', 'März'],
-                dateFormats: { fullDate: '%A, %-d. %B %Y' },
-            });
-            assert.equal(
-                de.getFormattedDate(date, 'fullDate'),
-                'Donnerstag, 5. März 2026',
-            );
-        },
-    );
+    test('uses its own day and month names when not the active locale', () => {
+        const de = new Locale({
+            code: 'de',
+            dayNames: ['So', 'Mo', 'Di', 'Mi', 'Donnerstag', 'Fr', 'Sa'],
+            monthNames: ['Jan', 'Feb', 'März'],
+            dateFormats: { fullDate: '%A, %-d. %B %Y' },
+        });
+        assert.equal(
+            de.getFormattedDate(date, 'fullDate'),
+            'Donnerstag, 5. März 2026',
+        );
+    });
 
     test('falls back to a date format function for an unknown type', () => {
         const locale = new Locale({

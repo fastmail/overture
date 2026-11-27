@@ -301,6 +301,7 @@ Object.assign(Locale.prototype, {
             return date.format(
                 locale.use24hClock ? this.time24 : this.time12,
                 utc,
+                locale,
             );
         },
         time12: '%-I:%M %p',
@@ -340,7 +341,7 @@ Object.assign(Locale.prototype, {
         const format = dateFormats[type] || dateFormats.date;
         return typeof format === 'function'
             ? format.call(dateFormats, date, this, utc)
-            : date.format(format, utc);
+            : date.format(format, utc, this);
     },
 
     // === Strings ===
