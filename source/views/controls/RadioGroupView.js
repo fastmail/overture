@@ -277,22 +277,21 @@ const RadioGroupView = Class({
         }
         event.preventDefault();
 
-        let index = this.get('selectedIndex');
-        if (key === 'ArrowDown' || key === 'ArrowRight') {
-            index += 1;
-        } else {
-            index -= 1;
-        }
-
         const options = this.get('options');
-        const maxIndex = options.length - 1;
-        if (index > maxIndex) {
-            index = 0;
-        } else if (index < 0) {
-            index = maxIndex;
+        const length = options.length;
+        const step = key === 'ArrowDown' || key === 'ArrowRight' ? 1 : -1;
+        let index = this.get('selectedIndex');
+        if (index < 0) {
+            index = step > 0 ? -1 : length;
         }
-
-        this.userDidInput(options[index].value);
+        for (let i = 0; i < length; i += 1) {
+            index = (index + step + length) % length;
+            const option = options[index];
+            if (!option.isDisabled) {
+                this.userDidInput(option.value);
+                return;
+            }
+        }
     }.on('keydown'),
 });
 

@@ -228,22 +228,18 @@ describe('RadioGroupView keyboard', () => {
         assert.equal(view.get('value'), 'm');
     });
 
-    test(
-        'arrow keys skip disabled options',
-        { todo: 'keydown selects the adjacent option even if it is disabled' },
-        () => {
-            const view = new RadioGroupView({
-                options: [
-                    OPTIONS[0],
-                    { ...OPTIONS[1], isDisabled: true },
-                    OPTIONS[2],
-                ],
-                value: 's',
-            });
-            press(view, 'ArrowDown');
-            assert.equal(view.get('value'), 'l');
-        },
-    );
+    test('arrow keys skip disabled options', () => {
+        const view = new RadioGroupView({
+            options: [
+                OPTIONS[0],
+                { ...OPTIONS[1], isDisabled: true },
+                OPTIONS[2],
+            ],
+            value: 's',
+        });
+        press(view, 'ArrowDown');
+        assert.equal(view.get('value'), 'l');
+    });
 
     test('the checked radio is focused as the selection moves', () => {
         const view = mount(
