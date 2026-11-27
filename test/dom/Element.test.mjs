@@ -49,19 +49,13 @@ describe('Element.create', () => {
         assert.equal(node.className, 'base extra');
     });
 
-    test(
-        "does not modify the caller's props object",
-        {
-            todo: 'create() writes the id/classes parsed from the tag into the props object passed in, so reusing it leaks them into later elements',
-        },
-        () => {
-            const props = { title: 'x' };
-            el('div#a.b', props);
-            assert.deepEqual(props, { title: 'x' });
-            const second = el('div.c', props);
-            assert.equal(second.className, 'c');
-        },
-    );
+    test("does not modify the caller's props object", () => {
+        const props = { title: 'x' };
+        el('div#a.b', props);
+        assert.deepEqual(props, { title: 'x' });
+        const second = el('div.c', props);
+        assert.equal(second.className, 'c');
+    });
 
     test('takes children as the second argument', () => {
         const node = el('ul', [el('li'), el('li')]);

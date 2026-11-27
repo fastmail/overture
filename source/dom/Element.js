@@ -355,9 +355,7 @@ const create = function (tag, props, children) {
     if (/[#.]/.test(tag)) {
         const parts = tag.split(/([#.])/);
         tag = parts[0];
-        if (!props) {
-            props = {};
-        }
+        props = { ...props };
         const l = parts.length;
         for (let i = 1; i + 1 < l; i += 2) {
             const name = parts[i + 1];
