@@ -456,7 +456,11 @@ Object.assign(Date.prototype, {
                               return date.getMonthName(false, utc);
                           case 'c':
                               // The locale's appropriate date and time representation.
-                              return localisedDate(date, 'fullDateAndTime');
+                              return localisedDate(
+                                  date,
+                                  'fullDateAndTime',
+                                  utc,
+                              );
                           case 'C':
                               // Century number (00-99).
                               return pad(
@@ -603,10 +607,10 @@ Object.assign(Date.prototype, {
                               return pad(date.getWeekNumber(1, utc), nopad);
                           case 'x':
                               // The locale's appropriate date representation.
-                              return localisedDate(date, 'date');
+                              return localisedDate(date, 'date', utc);
                           case 'X':
                               // The locale's appropriate time representation.
-                              return localisedDate(date, 'time');
+                              return localisedDate(date, 'time', utc);
                           case 'y':
                               // Year without century (00-99).
                               return (

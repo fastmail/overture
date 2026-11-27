@@ -421,16 +421,9 @@ describe('Date#format', () => {
             },
         );
 
-        test(
-            'locale representations honour the utc flag',
-            { todo: '%c/%x/%X do not pass utc through to i18n.date' },
-            () => {
-                assert.equal(
-                    utc(2024, 2, 5, 20).format('%x', true),
-                    '05/03/2024',
-                );
-            },
-        );
+        test('locale representations honour the utc flag', () => {
+            assert.equal(utc(2024, 2, 5, 20).format('%x', true), '05/03/2024');
+        });
     });
 
     describe('in a zone west of UTC', () => {
