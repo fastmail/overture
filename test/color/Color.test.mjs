@@ -98,16 +98,12 @@ describe('Color.fromJSON', () => {
         assert.equal(Color.fromJSON(null), null);
     });
 
-    test(
-        'can serialise and restore a LAB colour',
-        { todo: 'LAB has no toString, so toJSON gives "[object Object]"' },
-        () => {
-            const lab = new RGB(255, 0, 0, 1).toLAB();
-            const restored = Color.fromJSON(lab.toJSON());
-            assert.ok(restored);
-            assertRGB(restored.toRGB(), [255, 0, 0], 0.5);
-        },
-    );
+    test('can serialise and restore a LAB colour', () => {
+        const lab = new RGB(255, 0, 0, 1).toLAB();
+        const restored = Color.fromJSON(lab.toJSON());
+        assert.ok(restored);
+        assertRGB(restored.toRGB(), [255, 0, 0], 0.5);
+    });
 });
 
 describe('RGB', () => {

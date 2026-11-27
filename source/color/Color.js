@@ -229,6 +229,11 @@ const parseNumber = (string, max) => {
     return number < 0 ? 0 : number > max ? max : number || 0;
 };
 
+// In lab(), 100% on the a and b axes is 125.
+const parseLABAxis = (string) =>
+    (parseFloat(string) || 0) *
+    (string.charAt(string.length - 1) === '%' ? 1.25 : 1);
+
 /**
  Parent class representing a color, subclassed by specific Color instances in
  RGB, LAB, or HSL color space.  Each child class has a method to cast to each
@@ -286,6 +291,16 @@ class Color {
                 opacity = parseNumber(parts[3], 1);
             }
             return new HSL(h, s, l, opacity);
+        } else if (/^lab/i.test(color) && (parts = splitColor(color))) {
+            if (parts.length > 3) {
+                opacity = parseNumber(parts[3], 1);
+            }
+            return new LAB(
+                parseNumber(parts[0], 100),
+                parseLABAxis(parts[1]),
+                parseLABAxis(parts[2]),
+                opacity,
+            );
         } else {
             return null;
         }
@@ -473,6 +488,12 @@ class LAB extends Color {
         this.l = l; // [0, 100]
         this.a = a; // [-160, 160]
         this.b = b; // [-160, 160]
+    }
+
+    toString() {
+        const lab = this.l + ' ' + this.a + ' ' + this.b;
+        const opacity = this.opacity;
+        return 'lab(' + lab + (opacity < 1 ? ' / ' + opacity : '') + ')';
     }
 
     // Algorithm from https://observablehq.com/@mbostock/lab-and-rgb
