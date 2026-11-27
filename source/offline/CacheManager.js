@@ -124,7 +124,7 @@ class CacheManager {
         }
         request = new Request(fetchUrl, {
             mode: 'cors',
-            referrer: 'no-referrer',
+            referrerPolicy: 'no-referrer',
             headers,
             signal: request.signal,
         });
@@ -322,7 +322,7 @@ class CacheManager {
                                 cacheName,
                                 new Request(record.url, {
                                     mode: 'cors',
-                                    referrer: 'no-referrer',
+                                    referrerPolicy: 'no-referrer',
                                 }),
                                 true,
                             );

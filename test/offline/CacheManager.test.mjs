@@ -203,25 +203,15 @@ describe('CacheManager', () => {
             });
         });
 
-        test(
-            'sends no referrer',
-            {
-                todo: "the rebuilt Request passes 'no-referrer' as the referrer URL rather than the referrerPolicy, so a browser sends <sw origin>/no-referrer as the Referer",
-            },
-            async () => {
-                const manager = new CacheManager(rules());
-                await manager.getIn(
-                    'images',
-                    request('https://example.com/a.png'),
-                );
-                const [sent] = fetched;
-                assert.ok(
-                    sent.referrer === '' ||
-                        sent.referrerPolicy === 'no-referrer',
-                    `referrer ${sent.referrer}, policy ${sent.referrerPolicy}`,
-                );
-            },
-        );
+        test('sends no referrer', async () => {
+            const manager = new CacheManager(rules());
+            await manager.getIn('images', request('https://example.com/a.png'));
+            const [sent] = fetched;
+            assert.ok(
+                sent.referrer === '' || sent.referrerPolicy === 'no-referrer',
+                `referrer ${sent.referrer}, policy ${sent.referrerPolicy}`,
+            );
+        });
 
         test('drops a Range header that is not a single open range', async () => {
             const manager = new CacheManager(rules());
