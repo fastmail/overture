@@ -1,3 +1,4 @@
+import { defineMethods } from '../core/Core.js';
 import { loc } from './i18n.js';
 
 /**
@@ -104,7 +105,7 @@ Date.formatDuration = formatDuration;
     Returns:
         {String} Relative date string.
 */
-Date.prototype.relativeTo = function (date, approx, mustNotBeFuture) {
+const relativeTo = function (date, approx, mustNotBeFuture) {
     if (!date) {
         date = new Date();
     }
@@ -166,7 +167,7 @@ Date.prototype.relativeTo = function (date, approx, mustNotBeFuture) {
         {String} Relative date string.
 */
 
-Date.prototype.relativeToByDay = function (date) {
+const relativeToByDay = function (date) {
     if (!date) {
         date = new Date();
     }
@@ -188,6 +189,8 @@ Date.prototype.relativeToByDay = function (date) {
 
     return this.relativeTo(date, true, true);
 };
+
+defineMethods(Date.prototype, { relativeTo, relativeToByDay });
 
 // TODO(cmorgan/modulify): do something about these exports:
 // Date#relativeTo, Date.formatDuration

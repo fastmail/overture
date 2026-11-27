@@ -1,4 +1,4 @@
-import { clone } from '../core/Core.js';
+import { clone, defineMethods } from '../core/Core.js';
 import { _eventPrefix as eventPrefix } from './EventTarget.js';
 import {
     invoke,
@@ -144,7 +144,7 @@ const teardownObserver = function (metadata, method) {
     }
 };
 
-Object.assign(Function.prototype, {
+defineMethods(Function.prototype, {
     /**
         Method: Function#property
 

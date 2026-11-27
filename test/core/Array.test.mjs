@@ -2,6 +2,20 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import '../../source/core/Array.js';
+import '../../source/core/Date.js';
+import '../../source/foundation/Decorators.js';
+
+describe('Built-in extensions', () => {
+    test('do not show up in for...in', () => {
+        for (const value of [[1, 2], new Date(0), function () {}]) {
+            const keys = [];
+            for (const key in value) {
+                keys.push(key);
+            }
+            assert.deepEqual(keys, Array.isArray(value) ? ['0', '1'] : []);
+        }
+    });
+});
 
 describe('Array KVO-style accessors', () => {
     test('get/set read and write properties, set returning the array', () => {

@@ -2,6 +2,7 @@ import {
     date as localisedDate,
     get as getLocalised,
 } from '../localisation/i18n.js';
+import { defineMethods } from './Core.js';
 import { mod } from './Math.js';
 import { formatString } from './String.js';
 
@@ -98,7 +99,7 @@ const duration = {
     day: aDay,
 };
 
-Object.assign(Date.prototype, {
+defineMethods(Date.prototype, {
     /**
         Method: Date#isToday
 

@@ -5,6 +5,7 @@ import {
     Class,
     classes,
     clone,
+    defineMethods,
     guid,
     isDestroyed,
     isEqual,
@@ -194,6 +195,23 @@ describe('mixin', () => {
             ['teardown', 'second', 'x', true],
         ]);
         assert.equal(object.x, 'plain');
+    });
+});
+
+describe('defineMethods', () => {
+    test('adds callable, overridable methods that for...in skips', () => {
+        const proto = {};
+        assert.equal(defineMethods(proto, { double: (x) => x * 2 }), proto);
+        const object = Object.create(proto);
+        assert.equal(object.double(2), 4);
+        assert.deepEqual(Object.keys(proto), []);
+        const keys = [];
+        for (const key in object) {
+            keys.push(key);
+        }
+        assert.deepEqual(keys, []);
+        object.double = () => 'own';
+        assert.equal(object.double(), 'own');
     });
 });
 

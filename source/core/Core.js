@@ -385,6 +385,32 @@ const mixin = function (object, extras, doNotOverwrite) {
 };
 
 /**
+    Function: O.defineMethods
+
+    Adds methods to an object (normally a built-in prototype, such as
+    Array.prototype) without making them enumerable, so they don't show up when
+    iterating over instances with for...in.
+
+    Parameters:
+        object  - {Object} The object to add the methods to.
+        methods - {Object} The methods to add.
+
+    Returns:
+        {Object} Returns the object parameter.
+*/
+const defineMethods = function (object, methods) {
+    for (const name of Object.keys(methods)) {
+        Object.defineProperty(object, name, {
+            value: methods[name],
+            writable: true,
+            configurable: true,
+            enumerable: false,
+        });
+    }
+    return object;
+};
+
+/**
     Function: O.merge
 
     Add all properties of one object to another, recursively merging if a key
@@ -694,6 +720,7 @@ export {
     isDestroyed,
     guid,
     mixin,
+    defineMethods,
     merge,
     clone,
     isEqual,

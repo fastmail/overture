@@ -1,6 +1,7 @@
 import { Enumerable } from '../foundation/Enumerable.js';
+import { defineMethods } from './Core.js';
 
-Object.assign(Array.prototype, {
+defineMethods(Array.prototype, {
     /**
         Method: Array#get
 

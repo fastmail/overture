@@ -3,6 +3,7 @@ export {
     isDestroyed,
     guid,
     mixin,
+    defineMethods,
     merge,
     clone,
     isEqual,

@@ -2,6 +2,7 @@
 
 import { Binding } from '../_codependent/_Binding.js';
 import { View } from '../_codependent/_View.js';
+import { defineMethods } from '../core/Core.js';
 import { camelCase, hyphenate } from '../core/String.js';
 import { browser } from '../ua/UA.js';
 import { ViewEventsController } from '../views/ViewEventsController.js';
@@ -558,7 +559,7 @@ const getPosition = function (el, ancestor) {
     Returns:
         {String|Boolean} The attribute or property.
 */
-Element.prototype.get = function (key) {
+const get = function (key) {
     const prop = directProperties[key];
     if (prop) {
         const value = this[prop];
@@ -579,7 +580,7 @@ Element.prototype.get = function (key) {
     Returns:
         {Element} Returns self.
 */
-Element.prototype.set = function (key, value) {
+const set = function (key, value) {
     const prop = directProperties[key];
     if (prop) {
         const currentValue = this[prop];
@@ -610,6 +611,8 @@ Element.prototype.set = function (key, value) {
     }
     return this;
 };
+
+defineMethods(Element.prototype, { get, set });
 
 /**
     Function: O.Element.getAncestors
