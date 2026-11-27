@@ -193,15 +193,9 @@ describe('Date#getDayOfYear', () => {
     describe('across a DST change', () => {
         inTimeZone('America/New_York');
 
-        test(
-            'is correct shortly after local midnight in summer time',
-            {
-                todo: 'divides elapsed ms by 24h, so loses a day after the spring-forward hour is skipped',
-            },
-            () => {
-                assert.equal(new Date(2023, 2, 31, 0, 30).getDayOfYear(), 90);
-            },
-        );
+        test('is correct shortly after local midnight in summer time', () => {
+            assert.equal(new Date(2023, 2, 31, 0, 30).getDayOfYear(), 90);
+        });
 
         test('is correct later in the day in summer time', () => {
             assert.equal(new Date(2023, 2, 31, 12).getDayOfYear(), 90);

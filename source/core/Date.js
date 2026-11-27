@@ -199,10 +199,11 @@ Object.assign(Date.prototype, {
             {Number} The day of the year (1--366).
     */
     getDayOfYear(utc) {
-        const beginningOfYear = utc
-            ? Date.UTC(this.getUTCFullYear(), 0, 1)
-            : +new Date(this.getFullYear(), 0, 1);
-        return ~~((this.getTime() - beginningOfYear) / aDay) + 1;
+        const year = utc ? this.getUTCFullYear() : this.getFullYear();
+        const month = utc ? this.getUTCMonth() : this.getMonth();
+        const date = utc ? this.getUTCDate() : this.getDate();
+        // Count calendar days in UTC, where every day is 24h long.
+        return (Date.UTC(year, month, date) - Date.UTC(year, 0, 1)) / aDay + 1;
     },
 
     /**
