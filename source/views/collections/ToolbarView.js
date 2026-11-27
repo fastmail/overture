@@ -246,6 +246,8 @@ const ToolbarView = Class({
                     pxWidth += widths[leftConfig[i]];
                 }
 
+                // A button keeps the divider after it as its gap before the
+                // next one; without room for both, it goes in the menu too.
                 if (leftConfig[i] === '-') {
                     i -= 1;
                 }
