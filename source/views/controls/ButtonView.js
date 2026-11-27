@@ -242,10 +242,14 @@ const ButtonView = Class({
         let label = this.get('label');
         if (label) {
             label = this.drawLabel(label);
-            layer.replaceChild(label, this._domLabel);
-            this._domLabel = label;
-            this.fire('button:resize');
+        } else if (this._domLabel.nodeType === 8 /* COMMENT_NODE */) {
+            return;
+        } else {
+            label = document.createComment('label');
         }
+        layer.replaceChild(label, this._domLabel);
+        this._domLabel = label;
+        this.fire('button:resize');
     },
 
     // --- Activate ---

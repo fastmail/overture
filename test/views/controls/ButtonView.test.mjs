@@ -81,18 +81,12 @@ describe('ButtonView rendering', () => {
         assert.equal(button.get('layer').childNodes.length, 2);
     });
 
-    test(
-        'clearing the label removes it from the DOM',
-        {
-            todo: 'redrawLabel ignores a falsy label, leaving the old text drawn',
-        },
-        () => {
-            const button = mount(new ButtonView({ label: 'Save' }));
-            button.set('label', '');
-            flush();
-            assert.equal(labelText(button), null);
-        },
-    );
+    test('clearing the label removes it from the DOM', () => {
+        const button = mount(new ButtonView({ label: 'Save' }));
+        button.set('label', '');
+        flush();
+        assert.equal(labelText(button), null);
+    });
 
     test('changing the icon swaps the first child', () => {
         const button = mount(new ButtonView({ label: 'x' }));
