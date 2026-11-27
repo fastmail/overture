@@ -212,23 +212,15 @@ describe('date: relative dates', () => {
 });
 
 describe('date: 29 February', () => {
-    test(
-        'without a year resolves to a real 29 February',
-        { todo: 'sets 29 Feb in the current year, which rolls to 1 March' },
-        () => {
-            assert.deepEqual(ymd(date('29 feb', FUTURE)), [2028, 2, 29]);
-            assert.deepEqual(ymd(date('29 feb', PAST)), [2024, 2, 29]);
-        },
-    );
+    test('without a year resolves to a real 29 February', () => {
+        assert.deepEqual(ymd(date('29 feb', FUTURE)), [2028, 2, 29]);
+        assert.deepEqual(ymd(date('29 feb', PAST)), [2024, 2, 29]);
+    });
 
-    test(
-        'with a weekday finds a leap year where it falls on that day',
-        { todo: 'checks the weekday of 1 March after the 29th rolls over' },
-        () => {
-            // 29 February 2032 is a Sunday.
-            assert.deepEqual(ymd(date('feb 29 sun')), [2032, 2, 29]);
-        },
-    );
+    test('with a weekday finds a leap year where it falls on that day', () => {
+        // 29 February 2032 is a Sunday.
+        assert.deepEqual(ymd(date('feb 29 sun')), [2032, 2, 29]);
+    });
 
     test(
         'with a weekday terminates when looking to the future',

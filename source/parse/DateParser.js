@@ -382,19 +382,18 @@ const interpreter = {
                     year -= 1;
                 }
             }
-            date.setFullYear(year);
-            date.setMonth(month);
-            date.setDate(day);
+            const isFeb29 = day === 29 && month === 1;
+            if (isFeb29) {
+                while (!isLeapYear(year)) {
+                    year += searchMethod & PAST ? -1 : 1;
+                }
+            }
+            // Set all three at once: setting the month while the date is
+            // still, say, the 31st would push it into the next month.
+            date.setFullYear(year, month, day);
             // If we have a weekday constraint, iterate in the past or future
             // direction until we find a year where that matches.
             if (hasWeekday) {
-                const isFeb29 = day === 29 && month === 1;
-                if (isFeb29) {
-                    while (!isLeapYear(year)) {
-                        year += searchMethod || 1;
-                    }
-                    date.setFullYear(year);
-                }
                 const delta = (isFeb29 ? 4 : 1) * (searchMethod || 1);
                 while (date.getDay() !== weekday) {
                     do {
