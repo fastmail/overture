@@ -172,17 +172,13 @@ describe('Locale#getFormattedDate', () => {
         },
     );
 
-    test(
-        'falls back to a date format function for an unknown type',
-        { todo: 'calls dateFormats[type], which is undefined, not format' },
-        () => {
-            const locale = new Locale({
-                code: 'en',
-                dateFormats: { date: (d) => `day ${d.getUTCDate()}` },
-            });
-            assert.equal(locale.getFormattedDate(date, 'nope'), 'day 5');
-        },
-    );
+    test('falls back to a date format function for an unknown type', () => {
+        const locale = new Locale({
+            code: 'en',
+            dateFormats: { date: (d) => `day ${d.getUTCDate()}` },
+        });
+        assert.equal(locale.getFormattedDate(date, 'nope'), 'day 5');
+    });
 });
 
 describe('Locale#getRegionName', () => {

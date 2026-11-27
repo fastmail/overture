@@ -339,7 +339,7 @@ Object.assign(Locale.prototype, {
         const dateFormats = this.dateFormats;
         const format = dateFormats[type] || dateFormats.date;
         return typeof format === 'function'
-            ? dateFormats[type](date, this, utc)
+            ? format.call(dateFormats, date, this, utc)
             : date.format(format, utc);
     },
 
