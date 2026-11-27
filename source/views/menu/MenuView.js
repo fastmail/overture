@@ -114,7 +114,9 @@ const MenuController = Class({
             popOverView.get('parentPopOverView')
         ) {
             view.hide();
+            return true;
         }
+        return false;
     },
 
     expandFocused() {
@@ -122,7 +124,9 @@ const MenuController = Class({
         const button = focused ? focused.get('button') : null;
         if (button && button.get('activateOnMenuFocus')) {
             this.selectFocused();
+            return true;
         }
+        return false;
     },
 
     select(item) {

@@ -221,22 +221,16 @@ describe('MenuView keyboard', () => {
         unmount(menu);
     });
 
-    test(
-        'ArrowRight on an option that opens a submenu stops the event',
-        {
-            todo: 'MenuController#expandFocused returns nothing, so keydown returns before preventDefault',
-        },
-        () => {
-            const { menu } = makeMenu([
-                button('More', { activateOnMenuFocus: true }),
-            ]);
-            fire(menu, 'keydown', { key: 'ArrowDown' });
-            const event = fire(menu, 'keydown', { key: 'ArrowRight' });
-            assert.deepEqual(activated, ['More']);
-            assert.equal(event.defaultPrevented, true);
-            unmount(menu);
-        },
-    );
+    test('ArrowRight on an option that opens a submenu stops the event', () => {
+        const { menu } = makeMenu([
+            button('More', { activateOnMenuFocus: true }),
+        ]);
+        fire(menu, 'keydown', { key: 'ArrowDown' });
+        const event = fire(menu, 'keydown', { key: 'ArrowRight' });
+        assert.deepEqual(activated, ['More']);
+        assert.equal(event.defaultPrevented, true);
+        unmount(menu);
+    });
 
     test('the context menu is suppressed', () => {
         const { menu } = makeMenu([button('One')]);

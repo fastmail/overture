@@ -128,8 +128,13 @@ const OptionsController = Class({
 
     // ---
 
-    collapseFocused() {},
-    expandFocused() {},
+    // Return true if they did something, so the key is consumed.
+    collapseFocused() {
+        return false;
+    },
+    expandFocused() {
+        return false;
+    },
 
     selectFocused() {
         const focused = this.get('focused');
