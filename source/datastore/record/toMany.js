@@ -109,6 +109,20 @@ const ToManyRecordArray = Class({
             : null;
     },
 
+    // The parent passes the store keys it held; observers expect what
+    // getObjectAt() returns.
+    rangeDidChange(start, end, oldValues) {
+        const store = this.get('store');
+        return ToManyRecordArray.parent.rangeDidChange.call(
+            this,
+            start,
+            end,
+            oldValues?.map((storeKey) =>
+                storeKey ? store.getRecordFromStoreKey(storeKey) : null,
+            ),
+        );
+    },
+
     setObjectAt(index, value) {
         this.replaceObjectsAt(index, 1, [value]);
         return this;

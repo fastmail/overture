@@ -78,7 +78,7 @@ const ObservableArray = Class({
             }
 
             if (start !== end) {
-                this.rangeDidChange(start, end);
+                this.rangeDidChange(start, end, oldArray.slice(start, end));
             }
         }
         return this._array.slice();
@@ -108,10 +108,11 @@ const ObservableArray = Class({
     length: function (value) {
         let length = this._length;
         if (typeof value === 'number' && value !== length) {
+            const removed = this._array.splice(value);
             this._array.length = value;
             this._length = value;
             if (value < length) {
-                this.rangeDidChange(value, length);
+                this.rangeDidChange(value, length, removed);
             }
             length = value;
         }
@@ -133,13 +134,14 @@ const ObservableArray = Class({
             {O.ObservableArray} Returns self.
     */
     setObjectAt(index, value) {
+        const oldValue = this._array[index];
         this._array[index] = value;
         const length = this._length;
         if (length <= index) {
             this._length = index + 1;
             this.propertyDidChange('length', length, index + 1);
         }
-        this.rangeDidChange(index);
+        this.rangeDidChange(index, index + 1, [oldValue]);
         return this;
     },
 
@@ -160,6 +162,7 @@ const ObservableArray = Class({
     replaceObjectsAt(index, numberRemoved, newItems) {
         const oldLength = this._length;
         const array = this._array;
+        const oldValues = array.slice(index, oldLength);
         let removed;
 
         newItems = newItems ? Array.from(newItems) : [];
@@ -176,9 +179,13 @@ const ObservableArray = Class({
         if (oldLength !== newLength) {
             this._length = newLength;
             this.propertyDidChange('length', oldLength, newLength);
-            this.rangeDidChange(index, Math.max(oldLength, newLength));
+            this.rangeDidChange(
+                index,
+                Math.max(oldLength, newLength),
+                oldValues,
+            );
         } else {
-            this.rangeDidChange(index, index + numberRemoved);
+            this.rangeDidChange(index, index + numberRemoved, oldValues);
         }
         return removed || [];
     },
@@ -198,8 +205,9 @@ const ObservableArray = Class({
             {O.ObservableArray} Returns self.
     */
     sort(comparefn) {
+        const oldValues = this._array.slice();
         this._array.sort(comparefn);
-        this.rangeDidChange(0, this._length);
+        this.rangeDidChange(0, this._length, oldValues);
         return this;
     },
 
@@ -212,8 +220,9 @@ const ObservableArray = Class({
             {O.ObservableArray} Returns self.
     */
     reverse() {
+        const oldValues = this._array.slice();
         this._array.reverse();
-        this.rangeDidChange(0, this._length);
+        this.rangeDidChange(0, this._length, oldValues);
         return this;
     },
 

@@ -91,6 +91,21 @@ describe('toMany', () => {
         assert.deepEqual(titles(books), ['Two', 'One']);
     });
 
+    test('a path through an index stops observing a replaced record', () => {
+        const books = shelf.get('books');
+        const seen = [];
+        books.addObserverForPath(
+            '0.title',
+            { m: () => seen.push(books.getObjectAt(0).get('title')) },
+            'm',
+        );
+        books.setObjectAt(0, book(2));
+        assert.deepEqual(seen, ['Two']);
+        book(0).set('title', 'Stale');
+        book(2).set('title', 'Deux');
+        assert.deepEqual(seen, ['Two', 'Deux']);
+    });
+
     test('setObjectAt replaces a single entry', () => {
         const books = shelf.get('books');
         books.setObjectAt(1, book(2));

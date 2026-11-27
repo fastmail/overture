@@ -18,15 +18,19 @@ const ObservableRange = {
         looking out for a change to `[]` (enumerable content did change).
 
         Parameters:
-            start - {Number} The index of the first value in the range to have
-                    changed (indexed from 0).
-            end   - {Number} The index of one past the last value in the range
-                    to have changed.
+            start     - {Number} The index of the first value in the range to
+                        have changed (indexed from 0).
+            end       - {Number} The index of one past the last value in the
+                        range to have changed.
+            oldValues - {Array} (optional) The values previously in the range,
+                        with the first at index 0. Without them, path observers
+                        on an index can't be removed from the item that used to
+                        be there.
 
         Returns:
             {O.ObservableRange} Returns self.
     */
-    rangeDidChange(start, end) {
+    rangeDidChange(start, end, oldValues) {
         if (end === undefined) {
             end = start + 1;
         }
@@ -36,7 +40,10 @@ const ObservableRange = {
             if (observers[key]) {
                 const index = parseInt(key, 10);
                 if (start <= index && index < end) {
-                    this.propertyDidChange(key);
+                    this.propertyDidChange(
+                        key,
+                        oldValues ? oldValues[index - start] : undefined,
+                    );
                 }
             }
         }

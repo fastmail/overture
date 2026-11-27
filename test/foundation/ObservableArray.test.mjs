@@ -195,25 +195,19 @@ describe('ObservableArray', () => {
         assert.deepEqual(seen, ['b']);
     });
 
-    test(
-        'a path through an index stops observing a replaced item',
-        {
-            todo: 'ObservableRange#rangeDidChange calls propertyDidChange(key) with no old value, so path observers on the replaced item are never removed',
-        },
-        () => {
-            const array = new ObservableArray([null]);
-            const seen = [];
-            array.addObserverForPath(
-                '0.name',
-                { m: (o, key, oldV, newV) => seen.push(newV) },
-                'm',
-            );
-            const first = new Obj({ name: 'first' });
-            array.setObjectAt(0, first);
-            array.setObjectAt(0, new Obj({ name: 'second' }));
-            seen.length = 0;
-            first.set('name', 'stale');
-            assert.deepEqual(seen, []);
-        },
-    );
+    test('a path through an index stops observing a replaced item', () => {
+        const array = new ObservableArray([null]);
+        const seen = [];
+        array.addObserverForPath(
+            '0.name',
+            { m: (o, key, oldV, newV) => seen.push(newV) },
+            'm',
+        );
+        const first = new Obj({ name: 'first' });
+        array.setObjectAt(0, first);
+        array.setObjectAt(0, new Obj({ name: 'second' }));
+        seen.length = 0;
+        first.set('name', 'stale');
+        assert.deepEqual(seen, []);
+    });
 });
