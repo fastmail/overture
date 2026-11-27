@@ -69,6 +69,9 @@ const zip = (keys, values) => {
     return object;
 };
 
+const decodeQueryComponent = (string) =>
+    decodeURIComponentIfValid(string.replace(/\+/g, ' '));
+
 /**
     Function: KeyValue.fromQueryString
 
@@ -84,8 +87,16 @@ const zip = (keys, values) => {
 const fromQueryString = (query) => {
     const result = {};
     query.split('&').forEach((pair) => {
-        const parts = pair.split('=').map(decodeURIComponentIfValid);
-        result[parts[0]] = parts[1];
+        if (!pair) {
+            return;
+        }
+        const index = pair.indexOf('=');
+        if (index === -1) {
+            result[decodeQueryComponent(pair)] = undefined;
+        } else {
+            result[decodeQueryComponent(pair.slice(0, index))] =
+                decodeQueryComponent(pair.slice(index + 1));
+        }
     });
     return result;
 };

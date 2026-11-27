@@ -65,6 +65,26 @@ describe('fromQueryString', () => {
         });
     });
 
+    test('decodes + as a space', () => {
+        assert.deepEqual(fromQueryString('q=hello+world&a+b=c'), {
+            'q': 'hello world',
+            'a b': 'c',
+        });
+        assert.deepEqual(fromQueryString('q=1%2B1'), { q: '1+1' });
+    });
+
+    test('keeps everything after the first = in the value', () => {
+        assert.deepEqual(fromQueryString('expr=a=b&t=x=='), {
+            expr: 'a=b',
+            t: 'x==',
+        });
+    });
+
+    test('ignores empty pairs', () => {
+        assert.deepEqual(fromQueryString(''), {});
+        assert.deepEqual(fromQueryString('a=1&&b=2&'), { a: '1', b: '2' });
+    });
+
     test('a key without a value maps to undefined', () => {
         assert.deepEqual(fromQueryString('flag&x='), {
             flag: undefined,
