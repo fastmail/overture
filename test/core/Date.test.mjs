@@ -400,23 +400,17 @@ describe('Date#format', () => {
         assert.equal(date.format('%z'), '+00:00');
     });
 
-    test(
-        'week numbers',
-        {
-            todo: '%U/%V/%W call this.getWeekNumber inside a non-arrow callback, where this is undefined, so they throw',
-        },
-        () => {
-            assert.equal(date.format('%V'), '10');
-            assert.equal(
-                date.format('%W'),
-                String(date.getWeekNumber(1)).padStart(2, '0'),
-            );
-            assert.equal(
-                date.format('%U'),
-                String(date.getWeekNumber(0)).padStart(2, '0'),
-            );
-        },
-    );
+    test('week numbers', () => {
+        assert.equal(date.format('%V'), '10');
+        assert.equal(
+            date.format('%W'),
+            String(date.getWeekNumber(1)).padStart(2, '0'),
+        );
+        assert.equal(
+            date.format('%U'),
+            String(date.getWeekNumber(0)).padStart(2, '0'),
+        );
+    });
 
     describe('in a non-UTC time zone', () => {
         inTimeZone('Asia/Kolkata');

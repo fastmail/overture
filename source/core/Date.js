@@ -438,7 +438,7 @@ Object.assign(Date.prototype, {
         return format
             ? format.replace(
                   /%(-)?([%A-Za-z])/g,
-                  function (string, nopad, character) {
+                  (string, nopad, character) => {
                       switch (character) {
                           case 'a':
                               // Abbreviated day of the week, e.g. 'Mon'.
@@ -583,14 +583,14 @@ Object.assign(Date.prototype, {
                               // The week number of the year (Sunday as the first day of
                               // the week) as a decimal number [00,53]. First Sunday in the
                               // year is the start of week 1.
-                              return pad(this.getWeekNumber(0, utc), nopad);
+                              return pad(date.getWeekNumber(0, utc), nopad);
                           case 'V':
                               // The week number of the year (Monday as the first day of
                               // the week) as a decimal number [01,53]. If the week containing
                               // 1 January has four or more days in the new year, then it is
                               // considered week 1. Otherwise, it is the last week of the
                               // previous year, and the next week is week 1.
-                              return pad(this.getISOWeekNumber(1, utc), nopad);
+                              return pad(date.getISOWeekNumber(1, utc), nopad);
                           case 'w':
                               // Weekday (0-6) where Sunday is 0.
                               return utc ? date.getUTCDay() : date.getDay();
@@ -598,7 +598,7 @@ Object.assign(Date.prototype, {
                               // The week number of the year (Monday as the first day of
                               // the week) as a decimal number [00,53]. All days in a new year
                               // preceding the first Monday are considered to be in week 0.
-                              return pad(this.getWeekNumber(1, utc), nopad);
+                              return pad(date.getWeekNumber(1, utc), nopad);
                           case 'x':
                               // The locale's appropriate date representation.
                               return localisedDate(date, 'date');
