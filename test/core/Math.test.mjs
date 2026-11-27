@@ -25,8 +25,7 @@ describe('mod', () => {
 
     test('always returns a non-negative result for a positive modulus', () => {
         assert.equal(mod(-1, 7), 6);
-        // Exact multiples give -0, which is == 0.
-        assert.ok(mod(-7, 7) === 0);
+        assert.equal(mod(-7, 7), 0);
         assert.equal(mod(-15, 7), 6);
         assert.equal(mod(-0.5, 1), 0.5);
     });

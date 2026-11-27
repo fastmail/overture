@@ -27,9 +27,6 @@ const limit = (number, min, max) =>
     Returns:
         {Number} The number mod n.
 */
-const mod = (number, n) => {
-    const m = number % n;
-    return m < 0 ? m + n : m;
-};
+const mod = (number, n) => ((number % n) + n) % n;
 
 export { limit, mod };
