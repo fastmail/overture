@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
-import prettier from 'prettier';
+import prettier from './load-prettier.js';
 
 // ---
 

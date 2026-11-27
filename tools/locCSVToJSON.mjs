@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import prettier from 'prettier';
+import prettier from '../tooling/i18n/load-prettier.js';
 import { parseICUString } from '../tooling/i18n/compile-translation.js';
 import { execSync } from 'child_process';
 

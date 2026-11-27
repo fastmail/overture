@@ -5,8 +5,5 @@
     "db-to-lang": "./db-to-lang.js",
     "update-lang": "./update-lang.js"
   },
-  "dependencies": {
-    "prettier": "^3.0.3"
-  },
   "type": "module"
 }
