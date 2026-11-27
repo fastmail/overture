@@ -22,11 +22,6 @@ const createCallback = function (callback, bind) {
 const Enumerable = {
     // :: Accessor methods =====================================================
 
-    // Deprecated: the old name for at.
-    getObjectAt(index, ...args) {
-        return this.at(index, ...args);
-    },
-
     /**
         Method: O.Enumerable#first
 

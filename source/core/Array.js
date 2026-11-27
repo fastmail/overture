@@ -36,21 +36,6 @@ defineMethods(Array.prototype, {
     },
 
     /**
-        Method: Array#getObjectAt
-
-        Returns the value at a given index in the array.
-
-        Parameters:
-            index - {Number} The index of the value to return.
-
-        Returns:
-            {*} The value at the given index in this array.
-    */
-    getObjectAt(index) {
-        return this[index];
-    },
-
-    /**
         Method: Array#setObjectAt
 
         Sets the value at a given index in the array.
@@ -117,5 +102,5 @@ defineMethods(Array.prototype, {
 });
 
 // TODO(cmorgan/modulify): do something about these exports:
-// Array#get, Array#set, Array#getObjectAt, Array#setObjectAt, Array#include,
+// Array#get, Array#set, Array#setObjectAt, Array#include,
 // Array#erase, Array#first, Array#last, Array#binarySearch
