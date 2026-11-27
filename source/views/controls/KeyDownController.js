@@ -9,7 +9,7 @@ const KeyDownController = Class({
 
     Extends: Obj,
 
-    key: isApple ? 'Meta' : 'Ctrl',
+    key: isApple ? 'Meta' : 'Control',
 
     // Delay between trigger key being pressed in becoming visible
     delay: 0,

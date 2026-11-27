@@ -63,16 +63,10 @@ test('with a delay, only activates if the key is held long enough', async () => 
     assert.equal(controller.get('isKeyDown'), false);
 });
 
-test(
-    'the default trigger off Apple platforms is the Control key',
-    {
-        todo: "the default key is 'Ctrl', but KeyboardEvent#key reports 'Control'",
-    },
-    () => {
-        // navigator.platform is linux in these tests
-        const controller = new KeyDownController();
-        fire(controller, 'keydown', { key: 'Control' });
-        assert.equal(controller.get('isKeyDown'), true);
-        controller.destroy();
-    },
-);
+test('the default trigger off Apple platforms is the Control key', () => {
+    // navigator.platform is linux in these tests
+    const controller = new KeyDownController();
+    fire(controller, 'keydown', { key: 'Control' });
+    assert.equal(controller.get('isKeyDown'), true);
+    controller.destroy();
+});
