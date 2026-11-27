@@ -164,46 +164,40 @@ describe('Database', () => {
             );
         });
 
-        test(
-            'copes with the browser aborting it while the callback awaits something else',
-            {
-                todo: 'commit() then throws InvalidStateError, and the unguarded transaction.abort() in the catch throws again inside the async Promise executor, an unhandled rejection',
-            },
-            async () => {
-                const db = makeDatabase();
-                // Take over unhandled rejections from the test runner for
-                // the duration, to see whether there are any.
-                const runnerListeners = process.listeners('unhandledRejection');
-                process.removeAllListeners('unhandledRejection');
-                const unhandled = [];
-                process.on('unhandledRejection', (error) => {
-                    unhandled.push(error);
+        test('copes with the browser aborting it while the callback awaits something else', async () => {
+            const db = makeDatabase();
+            // Take over unhandled rejections from the test runner for
+            // the duration, to see whether there are any.
+            const runnerListeners = process.listeners('unhandledRejection');
+            process.removeAllListeners('unhandledRejection');
+            const unhandled = [];
+            process.on('unhandledRejection', (error) => {
+                unhandled.push(error);
+            });
+            try {
+                await assert.rejects(
+                    db.transaction(
+                        'items',
+                        'readwrite',
+                        async (transaction) => {
+                            transaction.abortByBrowser();
+                            await new Promise((resolve) => {
+                                setTimeout(resolve, 5);
+                            });
+                        },
+                    ),
+                );
+                await new Promise((resolve) => {
+                    setTimeout(resolve, 10);
                 });
-                try {
-                    await assert.rejects(
-                        db.transaction(
-                            'items',
-                            'readwrite',
-                            async (transaction) => {
-                                transaction.abortByBrowser();
-                                await new Promise((resolve) => {
-                                    setTimeout(resolve, 5);
-                                });
-                            },
-                        ),
-                    );
-                    await new Promise((resolve) => {
-                        setTimeout(resolve, 10);
-                    });
-                } finally {
-                    process.removeAllListeners('unhandledRejection');
-                    runnerListeners.forEach((listener) =>
-                        process.on('unhandledRejection', listener),
-                    );
-                }
-                assert.deepEqual(unhandled, []);
-            },
-        );
+            } finally {
+                process.removeAllListeners('unhandledRejection');
+                runnerListeners.forEach((listener) =>
+                    process.on('unhandledRejection', listener),
+                );
+            }
+            assert.deepEqual(unhandled, []);
+        });
 
         test('reopens the database after the browser closes it', async () => {
             const db = makeDatabase();

@@ -185,7 +185,12 @@ class Database {
                     }
                 } else {
                     reject(error);
-                    transaction.abort();
+                    try {
+                        transaction.abort();
+                    } catch (abortError) {
+                        // Already aborted, e.g. by the browser while fn
+                        // awaited something else, so commit() threw
+                    }
                 }
             }
         });
