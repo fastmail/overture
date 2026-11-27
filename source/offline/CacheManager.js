@@ -122,6 +122,7 @@ class CacheManager {
                 headers.set(name, value);
             }
         }
+        const originalRequest = request;
         request = new Request(fetchUrl, {
             mode: 'cors',
             referrerPolicy: 'no-referrer',
@@ -133,7 +134,7 @@ class CacheManager {
         if (response && response.status === 200) {
             const cacheUrl = fetchUrl.replace(bearerParam, '');
             this.setIn(cacheName, cacheUrl, response.clone());
-            response = processResponse(request, response);
+            response = processResponse(originalRequest, response);
         }
         // Remove if the resource has now gone
         if (isUpdatingExisting && response && response.status === 404) {

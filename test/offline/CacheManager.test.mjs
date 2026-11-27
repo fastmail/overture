@@ -239,23 +239,17 @@ describe('CacheManager', () => {
             assert.equal(fetched.length, 1);
         });
 
-        test(
-            'serves a download fetched from the network as an attachment',
-            {
-                todo: 'fetchAndCacheIn passes the rebuilt request, whose URL has had download=1 stripped, to processResponse, so only cache hits get Content-Disposition',
-            },
-            async () => {
-                const manager = new CacheManager(rules());
-                const response = await manager.getIn(
-                    'images',
-                    request('https://example.com/a.pdf?download=1'),
-                );
-                assert.equal(
-                    response.headers.get('Content-Disposition'),
-                    'attachment',
-                );
-            },
-        );
+        test('serves a download fetched from the network as an attachment', async () => {
+            const manager = new CacheManager(rules());
+            const response = await manager.getIn(
+                'images',
+                request('https://example.com/a.pdf?download=1'),
+            );
+            assert.equal(
+                response.headers.get('Content-Disposition'),
+                'attachment',
+            );
+        });
 
         test('caches by path alone with ignoreSearch', async () => {
             const manager = new CacheManager({
