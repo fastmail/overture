@@ -151,18 +151,12 @@ describe('MenuFilterView', () => {
         unmount(popOver);
     });
 
-    test(
-        'intercepts events when the menu opens already filtering',
-        {
-            todo: 'a filter menu starts with isFiltering true, so captureEvents never sees it change',
-        },
-        () => {
-            const { popOver, filter, controller } = makeMenu();
-            assert.equal(controller.get('isFiltering'), true);
-            assert.equal(isCapturing(filter), true);
-            unmount(popOver);
-        },
-    );
+    test('intercepts events when the menu opens already filtering', () => {
+        const { popOver, filter, controller } = makeMenu();
+        assert.equal(controller.get('isFiltering'), true);
+        assert.equal(isCapturing(filter), true);
+        unmount(popOver);
+    });
 
     test('a click elsewhere stops filtering once the input loses focus', () => {
         const { menu, filter, controller } = makeMenu();

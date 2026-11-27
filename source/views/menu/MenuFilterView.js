@@ -97,14 +97,22 @@ const MenuFilterView = Class({
         });
     }.property(),
 
-    captureEvents: function (_, __, ___, isFiltering) {
+    // A filter menu's controller starts out filtering, so this has to check
+    // on entering the document as well as when isFiltering changes.
+    captureEvents: function () {
+        const shouldCapture =
+            this.get('isFiltering') && this.get('isInDocument');
+        if (shouldCapture === !!this._isCapturing) {
+            return;
+        }
+        this._isCapturing = shouldCapture;
         const handler = this.get('handler');
-        if (isFiltering) {
+        if (shouldCapture) {
             ViewEventsController.addEventTarget(handler, 15);
         } else {
             ViewEventsController.removeEventTarget(handler);
         }
-    }.observes('isFiltering'),
+    }.observes('isFiltering', 'isInDocument'),
 
     // ---
 
