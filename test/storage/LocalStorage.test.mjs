@@ -109,17 +109,11 @@ describe('LocalStorage', () => {
         assert.equal(storage.get('other'), 1);
     });
 
-    test(
-        'storing undefined does not break later reads',
-        {
-            todo: 'JSON.stringify(undefined) is stored as the string "undefined", which JSON.parse then throws on',
-        },
-        () => {
-            new LocalStorage('prefs').set('key', undefined);
-            const reloaded = new LocalStorage('prefs', false, { key: 'd' });
-            assert.doesNotThrow(() => reloaded.get('key'));
-        },
-    );
+    test('storing undefined does not break later reads', () => {
+        new LocalStorage('prefs').set('key', undefined);
+        const reloaded = new LocalStorage('prefs', false, { key: 'd' });
+        assert.doesNotThrow(() => reloaded.get('key'));
+    });
 
     describe('setName', () => {
         test('switches namespace, reloading cached values and notifying changes', () => {

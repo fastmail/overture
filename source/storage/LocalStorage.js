@@ -12,6 +12,7 @@ import { Obj } from '../foundation/Object.js';
 const dummyStorage = {
     setItem() {},
     getItem() {},
+    removeItem() {},
 };
 
 /**
@@ -74,13 +75,15 @@ const LocalStorage = Class({
     get(key) {
         if (!(key in this)) {
             const defaults = this._defaults;
-            let item;
+            let value = defaults[key];
             // An error may be thrown if no permission, e.g. in private
-            // browsing
+            // browsing, or if the stored value isn't valid JSON
             try {
-                item = this._store.getItem(this._name + key);
+                const item = this._store.getItem(this._name + key);
+                if (item) {
+                    value = JSON.parse(item);
+                }
             } catch (error) {}
-            const value = item ? JSON.parse(item) : defaults[key];
             this[key] = value;
             return value;
         }
@@ -90,7 +93,11 @@ const LocalStorage = Class({
     set(key, value) {
         // If we exceed the storage quota, an error will be thrown.
         try {
-            this._store.setItem(this._name + key, JSON.stringify(value));
+            if (value === undefined) {
+                this._store.removeItem(this._name + key);
+            } else {
+                this._store.setItem(this._name + key, JSON.stringify(value));
+            }
         } catch (error) {}
         return LocalStorage.parent.set.call(this, key, value);
     },

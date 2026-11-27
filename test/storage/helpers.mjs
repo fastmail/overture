@@ -26,6 +26,10 @@ export class FakeStorage {
         }
         this.data.set(key, String(value));
     }
+
+    removeItem(key) {
+        this.data.delete(key);
+    }
 }
 
 export const localStorage = new FakeStorage();
