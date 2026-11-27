@@ -196,23 +196,13 @@ describe('EventSource', () => {
             );
         });
 
-        test(
-            'an id with no data still updates lastEventId',
-            {
-                todo:
-                    'EventSource#_processLine only sets lastEventId when ' +
-                    'dispatching an event with data; the WHATWG spec sets ' +
-                    'it on every blank line, so a reconnect after an ' +
-                    'id-only block sends a stale Last-Event-ID',
-            },
-            async () => {
-                const { source } = makeSource();
-                const stream = await openStream(source);
-                stream.enqueue('id: 9\n\n');
-                await settle();
-                assert.equal(source.lastEventId, '9');
-            },
-        );
+        test('an id with no data still updates lastEventId', async () => {
+            const { source } = makeSource();
+            const stream = await openStream(source);
+            stream.enqueue('id: 9\n\n');
+            await settle();
+            assert.equal(source.lastEventId, '9');
+        });
     });
 
     describe('reconnecting', () => {
@@ -231,6 +221,24 @@ describe('EventSource', () => {
             assert.equal(requests.length, 2);
             assert.equal(source.readyState, CONNECTING);
             assert.equal(requests[1].options.headers['Last-Event-ID'], '5');
+        });
+
+        test('keeps the last id across a reconnect until a new one arrives', async () => {
+            const { source, events } = makeSource();
+            const stream = await openStream(source);
+            stream.enqueue('id: 5\ndata: x\n\n');
+            stream.close();
+            await settle();
+            mock.timers.tick(7500);
+            const next = requests.at(-1).respondWithStream();
+            await settle();
+            next.enqueue(': ping\n\ndata: y\n\n');
+            await settle();
+            assert.equal(source.lastEventId, '5');
+            assert.deepEqual(
+                events.map((e) => e.lastEventId),
+                ['5', '5'],
+            );
         });
 
         test('backs off exponentially on repeated network errors', async () => {

@@ -274,12 +274,12 @@ class EventSource {
             }
         } else {
             // Blank line; dispatch event
+            const lastEventId = (this.lastEventId = this._lastEventId);
             let data = this._data;
             if (data) {
                 if (data.charAt(data.length - 1) === '\u000a') {
                     data = data.slice(0, -1);
                 }
-                const lastEventId = (this.lastEventId = this._lastEventId);
                 const origin = this._origin;
                 const event = new ServerSentEvent(
                     this,
@@ -312,7 +312,7 @@ class EventSource {
 
         this._reconnectTimeout = null;
         this._abortController = abortController;
-        this._lastEventId = '';
+        this._lastEventId = this.lastEventId;
         this._eventName = '';
         this._data = '';
 
