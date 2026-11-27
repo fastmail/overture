@@ -454,23 +454,15 @@ const Router = Class({
     // else, or maybe we do the whole thing with events, and… and… yeah. I guess
     // I have another TODO. Lots of interesting things to consider.
     getUrlForEncodedState(state) {
-        let url = this.baseUrl;
         const hashIndex = state.indexOf('#');
-        let hash;
-        if (hashIndex > -1) {
-            hash = state.slice(hashIndex);
-            url += state.slice(0, hashIndex);
-        } else {
-            url += state;
-        }
+        const path = hashIndex > -1 ? state.slice(0, hashIndex) : state;
+        const hash = hashIndex > -1 ? state.slice(hashIndex) : '';
+        let url = this.baseUrl + path;
         const globalQueryPart = this.get('globalQueryStringPart');
         if (globalQueryPart) {
-            url += (state.includes('?') ? '&' : '?') + globalQueryPart;
+            url += (path.includes('?') ? '&' : '?') + globalQueryPart;
         }
-        if (hash) {
-            url += hash;
-        }
-        return url;
+        return url + hash;
     },
 });
 

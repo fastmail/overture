@@ -285,21 +285,15 @@ describe('Router global query parameters', () => {
         );
     });
 
-    test(
-        'getUrlForEncodedState ignores a "?" in the hash',
-        {
-            todo: "getUrlForEncodedState looks for '?' in the whole state, hash included, so joins the global params with '&' when the path has no query",
-        },
-        () => {
-            const { router } = makeRouter(BASE + '?debug=1', {
-                knownGlobalQueryParams,
-            });
-            assert.equal(
-                router.getUrlForEncodedState('help#faq?x'),
-                BASE + 'help?debug=1#faq?x',
-            );
-        },
-    );
+    test('getUrlForEncodedState ignores a "?" in the hash', () => {
+        const { router } = makeRouter(BASE + '?debug=1', {
+            knownGlobalQueryParams,
+        });
+        assert.equal(
+            router.getUrlForEncodedState('help#faq?x'),
+            BASE + 'help?debug=1#faq?x',
+        );
+    });
 
     test('getUrlForEncodedState adds nothing when there are none', () => {
         const { router } = makeRouter(BASE);
