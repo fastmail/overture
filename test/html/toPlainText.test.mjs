@@ -130,22 +130,14 @@ describe('toPlainText', () => {
         assert.equal(toPlainText('<li>orphan</li>'), ' * orphan');
     });
 
-    test(
-        'starts a nested list on a new line',
-        {
-            todo:
-                'block elements only start a new line outside lists, so ' +
-                'the first item of a nested list joins its parent item',
-        },
-        () => {
-            assert.equal(
-                toPlainText(
-                    '<ul><li>a</li><li>b<ol><li>x</li><li>y</li></ol></li></ul>',
-                ),
-                ' • a\n • b\n   1. x\n   2. y',
-            );
-        },
-    );
+    test('starts a nested list on a new line', () => {
+        assert.equal(
+            toPlainText(
+                '<ul><li>a</li><li>b<ol><li>x</li><li>y</li></ol></li></ul>',
+            ),
+            ' • a\n • b\n   1. x\n   2. y',
+        );
+    });
 
     test('prefixes quoted lines, one > per level', () => {
         assert.equal(

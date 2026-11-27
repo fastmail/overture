@@ -28,10 +28,13 @@ const nodesToText = function (
         const tag = node.nodeName;
         let nodeText = '';
 
-        // The contents of these tags always starts on a new line.
-        // But ignore if in a list, so that we don't get erroneous new lines
-        // when converting <li><div>...</div></li>
-        if (!listStack.length && /^(?:P|H[1-6]|DIV|LI)$/.test(tag)) {
+        // The contents of these tags always starts on a new line. But ignore
+        // block tags other than LI if in a list, so that we don't get
+        // erroneous new lines when converting <li><div>...</div></li>
+        if (
+            tag === 'LI' ||
+            (!listStack.length && /^(?:P|H[1-6]|DIV)$/.test(tag))
+        ) {
             const lastChar = getLastChar(stringBuilder);
             if (lastChar && lastChar !== '\n') {
                 stringBuilder.push('\n');
