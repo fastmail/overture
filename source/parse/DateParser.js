@@ -11,6 +11,9 @@ import {
     sequence,
 } from './Parse.js';
 
+import '../core/Array.js'; // For Array#last
+import '../core/Date.js'; // For Date.isLeapYear, Date.getDaysInMonth, Date#add
+
 // --- Date Grammar ---
 
 const JUST_TIME = 1;
