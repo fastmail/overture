@@ -96,13 +96,9 @@ describe('Locale#getFormattedFileSize', () => {
         assert.equal(fr.getFormattedFileSize(1234567, 1), '1,2\u00a0Mo');
     });
 
-    test(
-        'moves up a unit when rounding reaches 1000',
-        { todo: 'rounds after choosing the unit, giving "1,000 KB"' },
-        () => {
-            assert.equal(en.getFormattedFileSize(999999), '1\u00a0MB');
-        },
-    );
+    test('moves up a unit when rounding reaches 1000', () => {
+        assert.equal(en.getFormattedFileSize(999999), '1\u00a0MB');
+    });
 });
 
 describe('Locale#getFormattedDate', () => {

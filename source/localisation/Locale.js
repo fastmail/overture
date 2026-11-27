@@ -180,8 +180,16 @@ Object.assign(Locale.prototype, {
             i += 1;
         }
         // B/KB to nearest whole number, MB/GB to 1 decimal place.
-        const number =
-            i < 2 ? Math.round(bytes) + '' : bytes.toFixed(decimalPlaces || 0);
+        const round = (value, unit) =>
+            unit < 2
+                ? Math.round(value) + ''
+                : value.toFixed(decimalPlaces || 0);
+        let number = round(bytes, i);
+        if (i < l && +number >= ORDER_MAGNITUDE) {
+            bytes /= ORDER_MAGNITUDE;
+            i += 1;
+            number = round(bytes, i);
+        }
         // Use a &nbsp; to join the number to the unit.
         return this.getFormattedNumber(number) + ' ' + units[i];
     },
