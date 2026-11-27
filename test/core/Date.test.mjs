@@ -254,18 +254,9 @@ describe('Date#getISOWeekNumber', () => {
     describe('across a DST change', () => {
         inTimeZone('America/New_York');
 
-        test(
-            'counts a Monday just after midnight in the new week',
-            {
-                todo: 'divides elapsed ms by 7×24h, so an hour lost to DST pushes Monday 00:30 back a week',
-            },
-            () => {
-                assert.equal(
-                    new Date(2023, 2, 13, 0, 30).getISOWeekNumber(),
-                    11,
-                );
-            },
-        );
+        test('counts a Monday just after midnight in the new week', () => {
+            assert.equal(new Date(2023, 2, 13, 0, 30).getISOWeekNumber(), 11);
+        });
 
         test('is correct later on the same Monday', () => {
             assert.equal(new Date(2023, 2, 13, 12).getISOWeekNumber(), 11);

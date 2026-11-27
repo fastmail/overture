@@ -284,10 +284,11 @@ Object.assign(Date.prototype, {
             ? new Date(Date.UTC(this.getUTCFullYear(), 0, 4))
             : new Date(this.getFullYear(), 0, 4);
         const jan4WeekDay = utc ? jan4.getUTCDay() : jan4.getDay();
-        // Find Monday before 4th Jan
-        const wk1Start = jan4 - mod(jan4WeekDay - firstDayOfWeek, 7) * aDay;
+        // Days since the Monday before 4th Jan
+        const daysSinceWk1Start =
+            this.getDayOfYear(utc) - 4 + mod(jan4WeekDay - firstDayOfWeek, 7);
         // Week No == How many weeks have past since then, + 1.
-        let week = Math.floor((this - wk1Start) / 604800000) + 1;
+        let week = Math.floor(daysSinceWk1Start / 7) + 1;
         if (week === 53) {
             const date = utc ? this.getUTCDate() : this.getDate();
             const day = utc ? this.getUTCDay() : this.getDay();
