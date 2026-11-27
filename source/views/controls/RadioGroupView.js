@@ -34,7 +34,7 @@ const RadioGroupView = Class({
         return this.get('options').findIndex((option) => {
             return isEqual(value, option.value);
         });
-    }.property('value'),
+    }.property('value', 'options'),
 
     value: null,
 

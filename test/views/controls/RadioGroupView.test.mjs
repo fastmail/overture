@@ -174,31 +174,25 @@ describe('RadioGroupView state', () => {
         unmount(view);
     });
 
-    test(
-        'changing options redraws them, keeping the selection',
-        {
-            todo: 'selectedIndex depends only on value, so is stale after options change',
-        },
-        () => {
-            const view = mount(
-                new RadioGroupView({ options: OPTIONS, value: 'm' }),
-            );
-            view.set('options', [
-                { label: 'Medium', value: 'm' },
-                { label: 'Huge', value: 'h' },
-            ]);
-            flush();
-            assert.deepEqual(
-                optionLabels(view).map((label) => label.textContent),
-                ['Medium', 'Huge'],
-            );
-            assert.deepEqual(
-                inputs(view).map((input) => input.checked),
-                [true, false],
-            );
-            unmount(view);
-        },
-    );
+    test('changing options redraws them, keeping the selection', () => {
+        const view = mount(
+            new RadioGroupView({ options: OPTIONS, value: 'm' }),
+        );
+        view.set('options', [
+            { label: 'Medium', value: 'm' },
+            { label: 'Huge', value: 'h' },
+        ]);
+        flush();
+        assert.deepEqual(
+            optionLabels(view).map((label) => label.textContent),
+            ['Medium', 'Huge'],
+        );
+        assert.deepEqual(
+            inputs(view).map((input) => input.checked),
+            [true, false],
+        );
+        unmount(view);
+    });
 });
 
 describe('RadioGroupView keyboard', () => {
