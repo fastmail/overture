@@ -56,19 +56,11 @@ describe('Drag lifecycle', () => {
         assert.equal(drag.cursorPosition, drag.startPosition);
     });
 
-    test(
-        'keeps all effects allowed when the source does not restrict them',
-        {
-            todo:
-                'startDrag copies dragSource.allowedDragEffects, which is ' +
-                'undefined on a Draggable without O.DragDataSource',
-        },
-        () => {
-            const source = makeView({ draggable: true });
-            const drag = startDrag({ dragSource: source });
-            assert.equal(drag.allowedEffects, ALL);
-        },
-    );
+    test('keeps all effects allowed when the source does not restrict them', () => {
+        const source = makeView({ draggable: true });
+        const drag = startDrag({ dragSource: source });
+        assert.equal(drag.allowedEffects, ALL);
+    });
 
     test('ending tells the drop target and source, and deregisters', () => {
         const source = makeView({ draggable: true });

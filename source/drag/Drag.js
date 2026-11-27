@@ -499,7 +499,9 @@ const Drag = Class({
             dragSource.set('isDragging', true).dragStarted(this);
 
             const allowedEffects = dragSource.get('allowedDragEffects');
-            this.set('allowedEffects', allowedEffects);
+            if (allowedEffects !== undefined) {
+                this.set('allowedEffects', allowedEffects);
+            }
 
             // Native DnD support.
             if (this.isNative) {
