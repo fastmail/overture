@@ -123,13 +123,9 @@ describe('makeSearchRegExp', () => {
         assert.ok(matches('ab', 'Ａｂ'), 'full-width letters');
     });
 
-    test(
-        'matches "Foøso" for "foo", as documented',
-        { todo: 'ø (U+00F8) is missing from the O alternatives' },
-        () => {
-            assert.ok(matches('foo', 'Foøso'));
-        },
-    );
+    test('matches "Foøso" for "foo", as documented', () => {
+        assert.ok(matches('foo', 'Foøso'));
+    });
 
     test('puts the matched text in the second capture group', () => {
         assert.equal('xx-Föö'.match(i18n.makeSearchRegExp('foo'))[2], 'Föö');
