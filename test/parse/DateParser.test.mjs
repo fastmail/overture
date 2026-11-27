@@ -254,21 +254,13 @@ describe('dateTime', () => {
         assert.deepEqual(hms(date('tue 10:00')), [0, 0, 0]);
     });
 
-    test(
-        'reads an hour with am/pm as a time, not an offset',
-        {
-            todo:
-                'adjustUnit /^(?:day|...)|[dwmy](?!\\w)/ leaves the letter ' +
-                'alternative unanchored, so "3pm" parses as 3 months ago',
-        },
-        () => {
-            const result = dateTime('tomorrow 3pm');
-            assert.deepEqual(
-                [...ymd(result), ...hms(result)],
-                [2026, 3, 12, 15, 0, 0],
-            );
-        },
-    );
+    test('reads an hour with am/pm as a time, not an offset', () => {
+        const result = dateTime('tomorrow 3pm');
+        assert.deepEqual(
+            [...ymd(result), ...hms(result)],
+            [2026, 3, 12, 15, 0, 0],
+        );
+    });
 });
 
 describe('tokeniseDateTime and interpretDateTime', () => {
