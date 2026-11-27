@@ -15,10 +15,17 @@ describe('AggregateEnumerable', () => {
         ]);
         assert.equal(all.get('length'), 5);
         assert.deepEqual(
-            [0, 1, 2, 3, 4].map((i) => all.getObjectAt(i)),
+            [0, 1, 2, 3, 4].map((i) => all.at(i)),
             ['a', 'b', 'c', 'd', 'e'],
         );
-        assert.equal(all.getObjectAt(5), undefined);
+        assert.equal(all.at(5), undefined);
+    });
+
+    test('counts a negative index back from the end of the last source', () => {
+        const all = new AggregateEnumerable([['a', 'b'], [], ['c']]);
+        assert.equal(all.at(-1), 'c');
+        assert.equal(all.at(-3), 'a');
+        assert.equal(all.at(-4), undefined);
     });
 
     test('supports the Enumerable methods', () => {
@@ -38,7 +45,7 @@ describe('AggregateEnumerable', () => {
     test('an empty aggregate has no items', () => {
         const all = new AggregateEnumerable([]);
         assert.equal(all.get('length'), 0);
-        assert.equal(all.getObjectAt(0), undefined);
+        assert.equal(all.at(0), undefined);
     });
 
     test('passes extra constructor arguments on as mixins', () => {

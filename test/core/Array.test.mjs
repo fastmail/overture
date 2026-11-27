@@ -26,10 +26,10 @@ describe('Array KVO-style accessors', () => {
         assert.equal(array.foo, 'bar');
     });
 
-    test('getObjectAt/setObjectAt read and write by index', () => {
+    test('at/setObjectAt read and write by index', () => {
         const array = ['a'];
-        assert.equal(array.getObjectAt(0), 'a');
-        assert.equal(array.getObjectAt(5), undefined);
+        assert.equal(array.at(0), 'a');
+        assert.equal(array.at(5), undefined);
         assert.equal(array.setObjectAt(2, 'c'), array);
         assert.equal(array.length, 3);
         assert.equal(array[2], 'c');

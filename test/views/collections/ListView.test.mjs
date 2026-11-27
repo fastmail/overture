@@ -169,7 +169,7 @@ describe('ListView updates', () => {
             },
         });
         const [viewA, viewB] = list.get('childViews');
-        content.getObjectAt(1).set('name', 'B');
+        content.at(1).set('name', 'B');
         list.viewNeedsRedraw();
         flush();
         const views = list.get('childViews');
@@ -271,13 +271,13 @@ describe('ListView query:updated bookkeeping', () => {
 describe('ListView focus and selection', () => {
     test('flags the focused record’s view as it changes', () => {
         const content = new ObservableArray(items('a', 'b'));
-        const focused = new Obj({ record: content.getObjectAt(0) });
+        const focused = new Obj({ record: content.at(0) });
         const { list } = setup({ content, focused });
         const [viewA, viewB] = list.get('childViews');
         assert.equal(viewA.get('isFocused'), true);
         assert.equal(viewB.get('isFocused'), false);
 
-        focused.set('record', content.getObjectAt(1));
+        focused.set('record', content.at(1));
         assert.equal(viewA.get('isFocused'), false);
         assert.equal(viewB.get('isFocused'), true);
     });

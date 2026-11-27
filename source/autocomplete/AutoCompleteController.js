@@ -33,7 +33,7 @@ const OptionsFocusedController = Class({
             i = l;
         }
         i = mod(i + step, l);
-        return list.getObjectAt(i);
+        return list.at(i);
     },
 
     focusPrevious() {

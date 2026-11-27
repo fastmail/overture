@@ -5,7 +5,7 @@ import { Binding } from './Binding.js';
     Method (private): O.ObservableProps-_getValueForKey
 
     Gets the value for a key observed by a path. A numeric key on an enumerable
-    object is an index, so is looked up with getObjectAt rather than get.
+    object is an index, so is looked up with at rather than get.
 
     Parameters:
         object - {O.ObservableProps} The object to get the value from.
@@ -15,8 +15,8 @@ import { Binding } from './Binding.js';
         {*} The value for the key.
 */
 const _getValueForKey = function (object, key) {
-    return object.getObjectAt && /^\d+$/.test(key)
-        ? object.getObjectAt(parseInt(key, 10))
+    return object.at && /^\d+$/.test(key)
+        ? object.at(parseInt(key, 10))
         : object.get(key);
 };
 

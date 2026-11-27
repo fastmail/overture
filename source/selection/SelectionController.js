@@ -152,7 +152,7 @@ const SelectionController = Class({
             isContiguous = last - first === lastIndex;
         } else {
             for (let i = 0, l = query.get('length'); i < l; i += 1) {
-                const item = query.getObjectAt(i);
+                const item = query.at(i);
                 if (item && _selectedStoreKeys.has(item.get('storeKey'))) {
                     if (first === -1) {
                         first = i;

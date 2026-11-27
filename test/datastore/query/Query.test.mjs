@@ -77,7 +77,7 @@ describe('Query', () => {
             assert.equal(source.calls[0].query, query);
             assert.equal(query.get('status'), EMPTY);
             assert.equal(query.get('length'), null);
-            assert.equal(query.getObjectAt(0), undefined);
+            assert.equal(query.at(0), undefined);
         });
 
         test('sourceWillFetchQuery sets LOADING and reports whether this is a refresh', () => {
@@ -105,20 +105,32 @@ describe('Query', () => {
                 query.get('[]').map((record) => record.get('title')),
                 ['two', 'one'],
             );
-            assert.equal(query.getObjectAt(1).get('title'), 'one');
+            assert.equal(query.at(1).get('title'), 'one');
         });
 
-        test('getObjectAt is undefined outside the bounds of the list', () => {
+        test('at is undefined outside the bounds of the list', () => {
             const query = makeQuery();
             query.sourceDidFetchQuery([sks[0]], 'qs1');
-            assert.equal(query.getObjectAt(-1), undefined);
-            assert.equal(query.getObjectAt(1), undefined);
+            assert.equal(query.at(-2), undefined);
+            assert.equal(query.at(1), undefined);
         });
 
-        test('getObjectAt is null for an index whose store key is not loaded', () => {
+        test('at counts a negative index back from the end', () => {
+            const query = makeQuery();
+            query.sourceDidFetchQuery([sks[0], sks[1]], 'qs1');
+            assert.equal(query.at(-1), query.at(1));
+            assert.equal(query.at(-2), query.at(0));
+            assert.notEqual(query.at(-1), undefined);
+        });
+
+        test('at is undefined before the length is known', () => {
+            assert.equal(makeQuery().at(-1), undefined);
+        });
+
+        test('at is null for an index whose store key is not loaded', () => {
             const query = makeQuery();
             query.sourceDidFetchQuery([sks[0], undefined], 'qs1');
-            assert.equal(query.getObjectAt(1), null);
+            assert.equal(query.at(1), null);
         });
 
         test('a change arriving while loading keeps the result OBSOLETE', () => {

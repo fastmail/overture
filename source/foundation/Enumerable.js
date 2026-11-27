@@ -14,13 +14,18 @@ const createCallback = function (callback, bind) {
     Mixin: O.Enumerable
 
     The Enumerable mixin adds a number of iteration and accessor methods to any
-    class with a 'getObjectAt' method that supports numerical values and a 'get'
-    method that supports 'length'.
+    class with an 'at' method that supports numerical values (counting back from
+    the end for a negative index) and a 'get' method that supports 'length'.
 
     The native Array type also implements O.Enumerable.
 */
 const Enumerable = {
     // :: Accessor methods =====================================================
+
+    // Deprecated: the old name for at.
+    getObjectAt(index, ...args) {
+        return this.at(index, ...args);
+    },
 
     /**
         Method: O.Enumerable#first
@@ -29,7 +34,7 @@ const Enumerable = {
             {*} The first item in the enumerable.
     */
     first() {
-        return this.getObjectAt(0);
+        return this.at(0);
     },
 
     /**
@@ -39,7 +44,7 @@ const Enumerable = {
             {*} The last item in the enumerable.
     */
     last() {
-        return this.getObjectAt(this.get('length') - 1);
+        return this.at(this.get('length') - 1);
     },
 
     /**
@@ -62,7 +67,7 @@ const Enumerable = {
             from < l;
             from += 1
         ) {
-            if (this.getObjectAt(from) === item) {
+            if (this.at(from) === item) {
                 return from;
             }
         }
@@ -92,7 +97,7 @@ const Enumerable = {
             from = Math.min(from, l - 1);
         }
         for (; from >= 0; from -= 1) {
-            if (this.getObjectAt(from) === item) {
+            if (this.at(from) === item) {
                 return from;
             }
         }
@@ -125,7 +130,7 @@ const Enumerable = {
         }
         while (lower < upper) {
             const middle = (lower + upper) >> 1;
-            const candidate = this.getObjectAt(middle);
+            const candidate = this.at(middle);
             if (comparator(candidate, value) < 0) {
                 lower = middle + 1;
             } else {
@@ -173,7 +178,7 @@ const Enumerable = {
     find(fn, bind) {
         const callback = createCallback(fn, bind);
         for (let i = 0, l = this.get('length'); i < l; i += 1) {
-            const value = this.getObjectAt(i);
+            const value = this.at(i);
             if (callback(value, i, this)) {
                 return value;
             }
@@ -203,7 +208,7 @@ const Enumerable = {
     findLast(fn, bind) {
         const callback = createCallback(fn, bind);
         for (let i = this.get('length') - 1; i >= 0; i -= 1) {
-            const value = this.getObjectAt(i);
+            const value = this.at(i);
             if (callback(value, i, this)) {
                 return value;
             }
@@ -234,7 +239,7 @@ const Enumerable = {
     forEach(fn, bind) {
         const callback = createCallback(fn, bind);
         for (let i = 0, l = this.get('length'); i < l; i += 1) {
-            callback(this.getObjectAt(i), i, this);
+            callback(this.at(i), i, this);
         }
         return this;
     },
@@ -262,7 +267,7 @@ const Enumerable = {
         const callback = createCallback(fn, bind);
         const results = [];
         for (let i = 0, l = this.get('length'); i < l; i += 1) {
-            const value = this.getObjectAt(i);
+            const value = this.at(i);
             if (callback(value, i, this)) {
                 results.push(value);
             }
@@ -301,7 +306,7 @@ const Enumerable = {
         let count = 0;
         const results = [];
         for (let i = 0, l = this.get('length'); i < l && count < max; i += 1) {
-            const value = this.getObjectAt(i);
+            const value = this.at(i);
             if (accept(value, i, this)) {
                 results.push(value);
                 count += 1;
@@ -333,7 +338,7 @@ const Enumerable = {
         const callback = createCallback(fn, bind);
         const results = [];
         for (let i = 0, l = this.get('length'); i < l; i += 1) {
-            results[i] = callback(this.getObjectAt(i), i, this);
+            results[i] = callback(this.at(i), i, this);
         }
         return results;
     },
@@ -363,7 +368,7 @@ const Enumerable = {
         const callback = createCallback(fn, bind);
         const results = [];
         for (let i = 0, l = this.get('length'); i < l; i += 1) {
-            const result = callback(this.getObjectAt(i), i, this);
+            const result = callback(this.at(i), i, this);
             if (Array.isArray(result)) {
                 results.push(...result);
             } else {
@@ -401,11 +406,11 @@ const Enumerable = {
         if (arguments.length >= 2) {
             acc = initial;
         } else {
-            acc = this.getObjectAt(0);
+            acc = this.at(0);
             i = 1;
         }
         for (; i < l; i += 1) {
-            acc = fn(acc, this.getObjectAt(i), i, this);
+            acc = fn(acc, this.at(i), i, this);
         }
         return acc;
     },
@@ -432,7 +437,7 @@ const Enumerable = {
     every(fn, bind) {
         const callback = createCallback(fn, bind);
         for (let i = 0, l = this.get('length'); i < l; i += 1) {
-            if (!callback(this.getObjectAt(i), i, this)) {
+            if (!callback(this.at(i), i, this)) {
                 return false;
             }
         }
@@ -461,7 +466,7 @@ const Enumerable = {
     some(fn, bind) {
         const callback = createCallback(fn, bind);
         for (let i = 0, l = this.get('length'); i < l; i += 1) {
-            if (callback(this.getObjectAt(i), i, this)) {
+            if (callback(this.at(i), i, this)) {
                 return true;
             }
         }
@@ -498,7 +503,7 @@ const Enumerable = {
         }
         const array = new Array(Math.max(0, end - start));
         for (let i = start, l = end; i < l; i += 1) {
-            array[i - start] = this.getObjectAt(i);
+            array[i - start] = this.at(i);
         }
         return array;
     },

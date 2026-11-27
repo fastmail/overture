@@ -162,8 +162,8 @@ describe('toMany attribute', () => {
 
         const books = store.getRecord(ACCOUNT_ID, Shelf, 's1').get('books');
         assert.equal(books.get('length'), 2);
-        assert.equal(books.getObjectAt(0).get('title'), 'Foundation');
-        assert.equal(books.getObjectAt(1).get('title'), 'Dune');
+        assert.equal(books.at(0).get('title'), 'Foundation');
+        assert.equal(books.at(1).get('title'), 'Dune');
     });
 
     test('defaults to an empty array', () => {

@@ -29,8 +29,8 @@ const getFromPath = function (root, path) {
         }
         const key = path.slice(currentPosition, nextDot);
         root =
-            root.getObjectAt && isNum.test(key)
-                ? root.getObjectAt(+key)
+            root.at && isNum.test(key)
+                ? root.at(+key)
                 : root.get
                   ? root.get(key)
                   : root[key];

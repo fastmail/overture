@@ -23,7 +23,10 @@ describe('ObservableArray', () => {
     test('reads like an array', () => {
         const array = new ObservableArray(['a', 'b', 'c']);
         assert.equal(array.get('length'), 3);
-        assert.equal(array.getObjectAt(1), 'b');
+        assert.equal(array.at(1), 'b');
+        assert.equal(array.at(-1), 'c');
+        assert.equal(array.at(-3), 'a');
+        assert.equal(array.at(-4), undefined);
         assert.equal(array.join('-'), 'a-b-c');
         assert.deepEqual(array.slice(1), ['b', 'c']);
         assert.equal(array.indexOf('c'), 2);
@@ -93,8 +96,8 @@ describe('ObservableArray', () => {
         const array = new ObservableArray(['a']);
         assert.deepEqual(array.replaceObjectsAt(3, 0, ['d']), []);
         assert.equal(array.get('length'), 4);
-        assert.equal(array.getObjectAt(3), 'd');
-        assert.equal(array.getObjectAt(2), undefined);
+        assert.equal(array.at(3), 'd');
+        assert.equal(array.at(2), undefined);
     });
 
     test('setting "[]" notifies only the range that differs', () => {

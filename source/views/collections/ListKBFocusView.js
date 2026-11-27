@@ -38,11 +38,7 @@ const ListKBFocusView = Class({
     layoutIndex: function () {
         const index = this.get('index');
         const list = this.get('singleSelection').get('content');
-        if (
-            index > -1 &&
-            list &&
-            list.getObjectAt(index) !== this.get('record')
-        ) {
+        if (index > -1 && list && list.at(index) !== this.get('record')) {
             return -1;
         }
         return index;

@@ -49,8 +49,10 @@ const SingleSelectionController = Class({
     recordAtIndexDidChange: function () {
         const record = this.get('record');
         const content = this.get('content');
+        const selectedIndex = this.get('index');
         const recordAtIndex =
-            (content && content.getObjectAt(this.get('index'))) || null;
+            (content && selectedIndex > -1 && content.at(selectedIndex)) ||
+            null;
         if (!record) {
             this.set('record', recordAtIndex);
         } else if (recordAtIndex !== record) {
@@ -89,7 +91,7 @@ const SingleSelectionController = Class({
             } else {
                 let record;
                 if (length && index > -1) {
-                    record = list.getObjectAt(index);
+                    record = list.at(index);
                 }
                 this._ignore = true;
                 this.set('record', record || null);
@@ -163,7 +165,7 @@ const SingleSelectionController = Class({
         }
 
         if (index === this.get('index')) {
-            record = list.getObjectAt(index);
+            record = index > -1 ? list.at(index) : null;
             this.set('record', record || null);
         } else {
             this.set('index', index);
@@ -259,7 +261,7 @@ const SingleSelectionController = Class({
         }
         index = Math.min(index, ((content && content.get('length')) || 1) - 1);
         if (index === this.get('index')) {
-            record = content && content.getObjectAt(index);
+            record = content && index > -1 ? content.at(index) : null;
             this.set('record', record || null);
         } else {
             this.set('index', index);
@@ -280,7 +282,7 @@ const SingleSelectionController = Class({
             delta === 1 &&
             index > -1 &&
             content &&
-            content.getObjectAt(index) !== this.get('record')
+            content.at(index) !== this.get('record')
         ) {
             delta = 0;
         }

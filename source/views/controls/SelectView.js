@@ -155,7 +155,7 @@ const SelectView = Class({
     */
     syncBackValue: function () {
         const i = this._domControl.selectedIndex;
-        const option = this.get('options').getObjectAt(i);
+        const option = i > -1 ? this.get('options').at(i) : undefined;
         // The browser shouldn't let a disabled option be chosen, but Chrome
         // on Windows sometimes does, and section titles have no real value.
         if (option && !option.isDisabled) {

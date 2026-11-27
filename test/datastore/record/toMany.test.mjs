@@ -96,7 +96,7 @@ describe('toMany', () => {
         const seen = [];
         books.addObserverForPath(
             '0.title',
-            { m: () => seen.push(books.getObjectAt(0).get('title')) },
+            { m: () => seen.push(books.at(0).get('title')) },
             'm',
         );
         books.setObjectAt(0, book(2));

@@ -3,14 +3,14 @@ import { describe, test } from 'node:test';
 
 import { Enumerable } from '../../source/foundation/Enumerable.js';
 
-// The minimal surface Enumerable needs: get('length') and getObjectAt().
+// The minimal surface Enumerable needs: get('length') and at().
 const makeEnumerable = (items) => ({
     ...Enumerable,
     _items: items,
     get(key) {
         return key === 'length' ? this._items.length : this[key];
     },
-    getObjectAt(index) {
+    at(index) {
         return this._items[index];
     },
 });

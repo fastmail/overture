@@ -112,9 +112,9 @@ describe('LocalQuery', () => {
         assert.deepEqual(titlesOf(store, query), ['banana']);
     });
 
-    test('getObjectAt returns the record at an index', () => {
+    test('at returns the record at an index', () => {
         const query = new LocalQuery({ store, Type: Todo, sort: ['title'] });
-        const record = query.getObjectAt(0);
+        const record = query.at(0);
         assert.equal(record.get('title'), 'apple');
     });
 

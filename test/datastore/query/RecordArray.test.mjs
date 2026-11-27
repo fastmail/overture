@@ -13,9 +13,9 @@ describe('RecordArray', () => {
         ]);
         const array = new RecordArray(store, Todo, [sks[1], sks[0]]);
         assert.equal(array.get('length'), 2);
-        assert.equal(array.getObjectAt(0).get('title'), 'two');
-        assert.equal(array.getObjectAt(1).get('title'), 'one');
-        // Enumerable methods are built on getObjectAt.
+        assert.equal(array.at(0).get('title'), 'two');
+        assert.equal(array.at(1).get('title'), 'one');
+        // Enumerable methods are built on at.
         assert.deepEqual(
             array.map((record) => record.get('id')),
             ['t2', 't1'],
@@ -26,15 +26,26 @@ describe('RecordArray', () => {
         const { store } = makeStore();
         const [sk] = seedRecords(store, Todo, [{ id: 't1' }]);
         const array = new RecordArray(store, Todo, [sk]);
-        assert.equal(array.getObjectAt(0), store.getRecordFromStoreKey(sk));
+        assert.equal(array.at(0), store.getRecordFromStoreKey(sk));
     });
 
-    test('getObjectAt past the end is undefined', () => {
+    test('at past either end is undefined', () => {
         const { store } = makeStore();
         const [sk] = seedRecords(store, Todo, [{ id: 't1' }]);
         const array = new RecordArray(store, Todo, [sk]);
-        assert.equal(array.getObjectAt(1), undefined);
-        assert.equal(array.getObjectAt(-1), undefined);
+        assert.equal(array.at(1), undefined);
+        assert.equal(array.at(-2), undefined);
+    });
+
+    test('at counts a negative index back from the end', () => {
+        const { store } = makeStore();
+        const [sk1, sk2] = seedRecords(store, Todo, [
+            { id: 't1' },
+            { id: 't2' },
+        ]);
+        const array = new RecordArray(store, Todo, [sk1, sk2]);
+        assert.equal(array.at(-1).get('id'), 't2');
+        assert.equal(array.at(-2).get('id'), 't1');
     });
 
     test('length tracks a replaced storeKeys list', () => {

@@ -27,16 +27,22 @@ const AggregateEnumerable = Class({
         );
     }.property(),
 
-    getObjectAt(i) {
+    at(i) {
+        if (i < 0) {
+            i += this.get('length');
+            if (i < 0) {
+                return undefined;
+            }
+        }
         const sources = this._sources;
         for (let j = 0, l = sources.get('length'); j < l; j += 1) {
-            const source = sources.getObjectAt(j);
+            const source = sources.at(j);
             const sourceLength = source.get('length');
             if (sourceLength - 1 < i) {
                 i -= sourceLength;
                 continue;
             }
-            return source.getObjectAt(i);
+            return source.at(i);
         }
         return undefined;
     },

@@ -40,18 +40,19 @@ const RecordArray = Class({
     }.property('storeKeys'),
 
     /**
-        Method: O.RecordArray#getObjectAt
+        Method: O.RecordArray#at
 
         Returns the record at the index given in the array.
 
         Parameters:
-            index - {Number} The index of the record to return.
+            index - {Number} The index of the record to return; a negative
+                    index counts back from the end.
 
         Returns:
             {O.Record} The record at index i in this array.
     */
-    getObjectAt(index) {
-        const storeKey = this.get('storeKeys')[index];
+    at(index) {
+        const storeKey = this.get('storeKeys').at(index);
         if (storeKey) {
             return this.get('store').materialiseRecord(storeKey);
         }

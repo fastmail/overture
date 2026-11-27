@@ -438,15 +438,18 @@ const SubsetQueryProxy = Class({
         return result;
     },
 
-    getObjectAt(index, doNotFetch) {
+    at(index, doNotFetch) {
         if (!this.collapsedGroups.size) {
-            return this.query.getObjectAt(index, doNotFetch);
+            return this.query.at(index, doNotFetch);
+        }
+        if (index < 0) {
+            index += this.get('length');
         }
         const realIndex = this._toRealIndex(index);
         if (realIndex < 0) {
             return undefined;
         }
-        return this.query.getObjectAt(realIndex, doNotFetch);
+        return this.query.at(realIndex, doNotFetch);
     },
 
     indexOfStoreKey(storeKey, from, callback) {

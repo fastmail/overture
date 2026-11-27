@@ -19,9 +19,9 @@ describe('getFromPath', () => {
         assert.equal(getFromPath({ inner }, 'inner.x'), 'via get');
     });
 
-    test('uses getObjectAt() for numeric keys where available', () => {
+    test('uses at() for numeric keys where available', () => {
         const list = {
-            getObjectAt: (index) => ({ name: `item${index}` }),
+            at: (index) => ({ name: `item${index}` }),
             get: () => 'not this',
         };
         assert.equal(getFromPath({ list }, 'list.2.name'), 'item2');

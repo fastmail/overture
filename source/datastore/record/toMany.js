@@ -102,15 +102,15 @@ const ToManyRecordArray = Class({
         return array;
     }.property(),
 
-    getObjectAt(index) {
-        const storeKey = ToManyRecordArray.parent.getObjectAt.call(this, index);
+    at(index) {
+        const storeKey = ToManyRecordArray.parent.at.call(this, index);
         return storeKey
             ? this.get('store').getRecordFromStoreKey(storeKey)
             : null;
     },
 
-    // The parent passes the store keys it held; observers expect what
-    // getObjectAt() returns.
+    // The parent passes the store keys it held; observers expect what at()
+    // returns.
     rangeDidChange(start, end, oldValues) {
         const store = this.get('store');
         return ToManyRecordArray.parent.rangeDidChange.call(

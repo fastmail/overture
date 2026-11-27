@@ -311,7 +311,7 @@ const Query = Class({
     },
 
     /**
-        Method: O.Query#getObjectAt
+        Method: O.Query#at
 
         Returns the record at the index given in the array, if loaded. It will
         also ensure the entire window that index is contained in is loaded and
@@ -320,19 +320,25 @@ const Query = Class({
         be fully loaded, not just its ids.
 
         Parameters:
-            index      - {Number} The index to return the record at.
+            index      - {Number} The index to return the record at; a negative
+                         index counts back from the end.
             doNotFetch - {Boolean} (optional) If true, the
                          <fetchDataForObjectAt> method will not be called.
 
         Returns:
-            {(O.Record|null|undefined)} If the requested index is negative or
-            past the end of the array, undefined will be returned. Otherwise the
+            {(O.Record|null|undefined)} If the requested index is out of range,
+            or the length is not yet known, undefined will be returned. Otherwise the
             record will be returned, or null if the id is not yet loaded.
     */
-    getObjectAt(index, doNotFetch) {
+    at(index, doNotFetch) {
         const length = this.get('length');
-
-        if (length === null || index < 0 || index >= length) {
+        if (length === null) {
+            return undefined;
+        }
+        if (index < 0) {
+            index += length;
+        }
+        if (index < 0 || index >= length) {
             return undefined;
         }
 
@@ -349,7 +355,7 @@ const Query = Class({
     /**
         Method: O.Query#fetchDataForObjectAt
 
-        This method is called by <getObjectAt> before getting the id of the
+        This method is called by <at> before getting the id of the
         index given from the internal list and fetching the record from the
         store. By default this method does nothing, but subclasses may wish to
         override it to (pre)fetch certain data.

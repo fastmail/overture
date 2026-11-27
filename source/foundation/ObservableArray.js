@@ -18,7 +18,7 @@ const ARRAY_PROPERTY = '[]';
 
     The ObservableArray class provides an object with the same interface as the
     standard array but with the difference that properties or even ranges can be
-    observed. Note, all access must be via getObjectAt/setObjectAt, not direct
+    observed. Note, all access must be via at/setObjectAt, not direct
     array[i].
 */
 const ObservableArray = Class({
@@ -85,18 +85,19 @@ const ObservableArray = Class({
     }.property(),
 
     /**
-        Method: O.ObservableArray#getObjectAt
+        Method: O.ObservableArray#at
 
         Returns the value at the index given in the array.
 
         Parameters:
-            index - {Number} The index of the value to return.
+            index - {Number} The index of the value to return; a negative index
+                    counts back from the end.
 
         Returns:
             {*} The value at index i in this array.
     */
-    getObjectAt(index) {
-        return this._array[index];
+    at(index) {
+        return this._array.at(index);
     },
 
     /**

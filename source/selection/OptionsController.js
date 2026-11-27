@@ -85,9 +85,9 @@ const OptionsController = Class({
 
         do {
             i = mod(i + step, l);
-        } while (!this.mayFocus(options.getObjectAt(i)) && i !== current);
+        } while (!this.mayFocus(options.at(i)) && i !== current);
 
-        return options.getObjectAt(i);
+        return options.at(i);
     },
 
     focusPrevious() {

@@ -78,6 +78,18 @@ describe('SelectView syncing', () => {
         unmount(view);
     });
 
+    test('a change with nothing selected keeps the current value', () => {
+        const view = mount(new SelectView({ options: OPTIONS, value: 'g' }));
+        // A browser reports -1 after code sets selectedIndex = -1; the fake
+        // shows the first option instead, like a select the user hasn't set.
+        Object.defineProperty(view._domControl, 'selectedIndex', {
+            get: () => -1,
+        });
+        fire(view, 'change', { target: view._domControl });
+        assert.equal(view.get('value'), 'g');
+        unmount(view);
+    });
+
     test('choosing a disabled option snaps back to the current value', () => {
         const view = mount(new SelectView({ options: OPTIONS, value: 'g' }));
         view._domControl.selectedIndex = 3;

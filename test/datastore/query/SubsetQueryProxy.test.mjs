@@ -122,3 +122,17 @@ describe('SubsetQueryProxy: observed ranges', () => {
         proxy.destroy();
     });
 });
+
+describe('SubsetQueryProxy: at', () => {
+    test('counts a negative index back from the end of the visible list', () => {
+        const { wq, proxy } = makeProxied();
+        proxy.toggleGroup(1);
+        // 200 visible: group 0 (real 0-99), then group 2 (real 200-299).
+        const storeKeyAt = (list, index) => list.at(index, true)?.storeKey;
+        assert.equal(storeKeyAt(proxy, -1), storeKeyAt(wq.query, 299));
+        assert.equal(storeKeyAt(proxy, -101), storeKeyAt(wq.query, 99));
+        assert.equal(storeKeyAt(proxy, -200), storeKeyAt(wq.query, 0));
+        assert.equal(proxy.at(-201, true), undefined);
+        proxy.destroy();
+    });
+});

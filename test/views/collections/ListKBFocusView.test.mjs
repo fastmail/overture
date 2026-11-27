@@ -24,7 +24,7 @@ const setup = (index = 2) => {
     const moves = [];
     const singleSelection = new Obj({
         index,
-        record: list.getObjectAt(index),
+        record: list.at(index),
         content: list,
         moveSelection: (delta) => moves.push(delta),
     });
@@ -84,7 +84,7 @@ describe('ListKBFocusView layout', () => {
     test('follows the selection', () => {
         const { view, singleSelection, list } = setup(3);
         mountInScrollView(view);
-        singleSelection.set('index', 5).set('record', list.getObjectAt(5));
+        singleSelection.set('index', 5).set('record', list.at(5));
         flush();
         assert.equal(view.get('layout').marginTop, 100);
     });
@@ -173,7 +173,7 @@ describe('ListKBFocusView scrolling', () => {
             makeEvent('scroll', { target: scrollView.get('layer') }),
         );
         view.get('layer').rect.top = -100;
-        singleSelection.set('index', 1).set('record', list.getObjectAt(1));
+        singleSelection.set('index', 1).set('record', list.at(1));
         flush();
         // At 200 within the content, 100px above the scroll top of 300.
         assert.deepEqual(scrolls, [[0, 56, true]]);
@@ -183,7 +183,7 @@ describe('ListKBFocusView scrolling', () => {
         const { view, singleSelection, list } = setup();
         const { scrolls } = mountInScrollView(view);
         view.get('layer').rect.top = 50;
-        singleSelection.set('index', 1).set('record', list.getObjectAt(1));
+        singleSelection.set('index', 1).set('record', list.at(1));
         flush();
         assert.deepEqual(scrolls, []);
         assert.equal(view.get('distanceFromVisRect'), 0);

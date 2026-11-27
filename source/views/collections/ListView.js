@@ -288,7 +288,7 @@ const ListView = Class({
                 sort: list.get('sort'),
                 index,
                 viewStoreKey: getStoreKey(view.get('content')),
-                itemStoreKey: getStoreKey(list.getObjectAt(index)),
+                itemStoreKey: getStoreKey(list.at(index)),
                 storeKeys,
                 renderRangeStart: renderRange.start,
                 renderRangeEnd: renderRange.end,
@@ -329,7 +329,7 @@ const ListView = Class({
 
         // Mark views we still need
         for (const i of this.getRangeIterator(list)) {
-            const item = list.getObjectAt(i);
+            const item = list.at(i);
             const id = getRenderKey(item, i);
             const view = rendered.get(id);
             if (view && this.isCorrectItemView(view, item, i)) {
@@ -355,7 +355,7 @@ const ListView = Class({
         // Create/update views in render range
         const itemLayout = this.get('itemLayout');
         for (const i of this.getRangeIterator(list)) {
-            const item = list.getObjectAt(i);
+            const item = list.at(i);
             const id = getRenderKey(item, i);
             let view = newRendered.get(id);
             // Was the view already in the list?
