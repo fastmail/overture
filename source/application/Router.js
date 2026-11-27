@@ -248,9 +248,14 @@ const Router = Class({
                 .slice(1)
                 .replace(/\+/g, ' ')
                 .split('&')
-                .map((entry) =>
-                    entry.split('=', 2).map(decodeURIComponentIfValid),
-                )
+                .map((entry) => {
+                    const index = entry.indexOf('=');
+                    return (
+                        index > -1
+                            ? [entry.slice(0, index), entry.slice(index + 1)]
+                            : [entry]
+                    ).map(decodeURIComponentIfValid);
+                })
                 .forEach(([name, value]) => {
                     if (globalQueryNames.has(name)) {
                         globalQueryMixin[globalQueryPropsByName[name]] = value;

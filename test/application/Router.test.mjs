@@ -220,18 +220,12 @@ describe('Router global query parameters', () => {
         assert.equal(router.get('titleParam'), '');
     });
 
-    test(
-        'reads a value containing an unencoded "="',
-        {
-            todo: "init splits each query entry with split('=', 2), which drops everything after a second '='",
-        },
-        () => {
-            const { router } = makeRouter(BASE + '?title=a=b', {
-                knownGlobalQueryParams,
-            });
-            assert.equal(router.get('titleParam'), 'a=b');
-        },
-    );
+    test('reads a value containing an unencoded "="', () => {
+        const { router } = makeRouter(BASE + '?title=a=b', {
+            knownGlobalQueryParams,
+        });
+        assert.equal(router.get('titleParam'), 'a=b');
+    });
 
     test('hides them from route handlers', () => {
         const { calls } = makeRouter(BASE + '?debug=1&q=x', {
