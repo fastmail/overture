@@ -182,24 +182,18 @@ describe('ObservableArray', () => {
         assert.deepEqual(seen, ['b', 'c']);
     });
 
-    test(
-        'a path through an index observes the item already there',
-        {
-            todo: 'ObservableProps#addObserverForPath resolves the first key with get(), so a numeric key on an ObservableArray never reaches getObjectAt and the existing item is not observed',
-        },
-        () => {
-            const item = new Obj({ name: 'a' });
-            const array = new ObservableArray([item]);
-            const seen = [];
-            array.addObserverForPath(
-                '0.name',
-                { m: (o, key, oldV, newV) => seen.push(newV) },
-                'm',
-            );
-            item.set('name', 'b');
-            assert.deepEqual(seen, ['b']);
-        },
-    );
+    test('a path through an index observes the item already there', () => {
+        const item = new Obj({ name: 'a' });
+        const array = new ObservableArray([item]);
+        const seen = [];
+        array.addObserverForPath(
+            '0.name',
+            { m: (o, key, oldV, newV) => seen.push(newV) },
+            'm',
+        );
+        item.set('name', 'b');
+        assert.deepEqual(seen, ['b']);
+    });
 
     test(
         'a path through an index stops observing a replaced item',

@@ -2,6 +2,25 @@ import { meta, OBJECT_INITIALISED } from '../core/Core.js';
 import { Binding } from './Binding.js';
 
 /**
+    Method (private): O.ObservableProps-_getValueForKey
+
+    Gets the value for a key observed by a path. A numeric key on an enumerable
+    object is an index, so is looked up with getObjectAt rather than get.
+
+    Parameters:
+        object - {O.ObservableProps} The object to get the value from.
+        key    - {String} The key to look up.
+
+    Returns:
+        {*} The value for the key.
+*/
+const _getValueForKey = function (object, key) {
+    return object.getObjectAt && /^\d+$/.test(key)
+        ? object.getObjectAt(parseInt(key, 10))
+        : object.get(key);
+};
+
+/**
     Method (private): O.ObservableProps-_setupTeardownPaths
 
     Adds or removes path observers for methods on an object.
@@ -66,9 +85,7 @@ const _notifyObserversOfKey = function (
                 // If it's a computed property we don't really want to call
                 // it unless it's needed; could be expensive.
                 if (newValue === undefined && !haveCheckedForNew) {
-                    newValue = /^\d+$/.test(key)
-                        ? that.getObjectAt(parseInt(key, 10))
-                        : that.get(key);
+                    newValue = _getValueForKey(that, key);
                     haveCheckedForNew = true;
                 }
                 // Either value could be null
@@ -381,7 +398,7 @@ const ObservableProps = {
             this.addObserverForKey(path, object, method);
         } else {
             const key = path.slice(0, nextDot);
-            const value = this.get(key);
+            const value = _getValueForKey(this, key);
             const restOfPath = path.slice(nextDot + 1);
 
             meta(this).addObserver(key, {
@@ -417,7 +434,7 @@ const ObservableProps = {
             this.removeObserverForKey(path, object, method);
         } else {
             const key = path.slice(0, nextDot);
-            const value = this.get(key);
+            const value = _getValueForKey(this, key);
             const restOfPath = path.slice(nextDot + 1);
 
             meta(this).removeObserver(key, {
