@@ -1,5 +1,7 @@
 import { FRAGMENT_INERT, HTMLDefanger } from './HTMLDefanger.js';
 
+import '../core/Array.js'; // For Array#last
+
 // ---
 
 // HTML Living Standard specifies 5 characters as the ASCII whitespace:
