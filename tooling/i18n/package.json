@@ -1,9 +1,0 @@
-{
-  "name": "overture-i18n-tools",
-  "version": "1.0.0",
-  "bin": {
-    "db-to-lang": "./db-to-lang.js",
-    "update-lang": "./update-lang.js"
-  },
-  "type": "module"
-}
