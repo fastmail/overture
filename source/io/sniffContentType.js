@@ -34,7 +34,7 @@ const sniffContentType = (type, name) => {
                 type =
                     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
             } else if (
-                type.startsWith('application/') &&
+                (!type || type.startsWith('application/')) &&
                 /\.eml$/i.test(name)
             ) {
                 type = 'message/rfc822';

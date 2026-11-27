@@ -75,23 +75,14 @@ describe('sniffContentType', () => {
         assert.equal(sniffContentType('', 'notes.pdf'), 'application/pdf');
     });
 
-    test(
-        'falls back to octet-stream for a missing type',
-        {
-            todo:
-                'sniffContentType.js:37 calls type.startsWith() before the ' +
-                '`type ||` fallback, so a null/undefined type throws for any ' +
-                'name not matching an earlier extension',
-        },
-        () => {
-            assert.equal(
-                sniffContentType(null, 'notes.txt'),
-                'application/octet-stream',
-            );
-            assert.equal(
-                sniffContentType(undefined, 'notes'),
-                'application/octet-stream',
-            );
-        },
-    );
+    test('falls back to octet-stream for a missing type', () => {
+        assert.equal(
+            sniffContentType(null, 'notes.txt'),
+            'application/octet-stream',
+        );
+        assert.equal(
+            sniffContentType(undefined, 'notes'),
+            'application/octet-stream',
+        );
+    });
 });
