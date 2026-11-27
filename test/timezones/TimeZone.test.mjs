@@ -243,18 +243,12 @@ describe('TimeZone#getGMTAbbr and getSuffix', () => {
         );
     });
 
-    test(
-        'formats fractional negative offsets as hours:minutes',
-        {
-            todo: 'Math.floor rounds −9.5h down to −10, giving "GMT−10:30" for a −09:30 zone',
-        },
-        () => {
-            assert.equal(
-                zone('Pacific/Marquesas').getGMTAbbr(utc(2024, 0, 15)),
-                'GMT−9:30',
-            );
-        },
-    );
+    test('formats fractional negative offsets as hours:minutes', () => {
+        assert.equal(
+            zone('Pacific/Marquesas').getGMTAbbr(utc(2024, 0, 15)),
+            'GMT−9:30',
+        );
+    });
 
     test('getSuffix prefers the abbreviation, else the GMT offset', () => {
         assert.equal(

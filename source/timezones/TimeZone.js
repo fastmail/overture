@@ -1,4 +1,3 @@
-import { mod } from '../core/Math.js';
 import { formatString } from '../core/String.js';
 
 import '../core/Date.js'; // For Date#add
@@ -229,8 +228,8 @@ class TimeZone {
         if (!offset) {
             return 'GMT';
         }
-        const hours = Math.abs(Math.floor(offset / 60));
-        const minutes = Math.abs(mod(offset, 60));
+        const hours = Math.floor(Math.abs(offset) / 60);
+        const minutes = Math.abs(offset) % 60;
         const offsetString = minutes
             ? formatString("%n:%'02n", hours, minutes)
             : formatString('%n', hours);
