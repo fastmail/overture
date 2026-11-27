@@ -128,23 +128,15 @@ describe('attr', () => {
         assert.equal(updates, 1);
     });
 
-    test(
-        'record:user:update from an attribute names the record',
-        {
-            todo:
-                'attr.js fires { record: this } from RecordAttribute#call, ' +
-                'so event.record is the attribute, not the record',
-        },
-        () => {
-            const { store, shape } = loadShape();
-            let event;
-            store.on('record:user:update', (e) => {
-                event = e;
-            });
-            shape.set('name', 'circle');
-            assert.equal(event.record, shape);
-        },
-    );
+    test('record:user:update from an attribute names the record', () => {
+        const { store, shape } = loadShape();
+        let event;
+        store.on('record:user:update', (e) => {
+            event = e;
+        });
+        shape.set('name', 'circle');
+        assert.equal(event.record, shape);
+    });
 
     test('changes made after stopSync are not marked DIRTY', () => {
         const { store, sk, shape } = loadShape();

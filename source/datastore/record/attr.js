@@ -327,7 +327,7 @@ Object.assign(RecordAttribute.prototype, {
                         const update = {};
                         update[attrKey] = attrValue;
                         store.updateData(storeKey, update, !record._noSync);
-                        store.fire('record:user:update', { record: this });
+                        store.fire('record:user:update', { record });
                     } else {
                         data[attrKey] = attrValue;
                         record.computedPropertyDidChange(propKey);
