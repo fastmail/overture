@@ -365,7 +365,7 @@ const Enumerable = {
         for (let i = 0, l = this.get('length'); i < l; i += 1) {
             const result = callback(this.getObjectAt(i), i, this);
             if (Array.isArray(result)) {
-                results.push(...result.flat());
+                results.push(...result);
             } else {
                 results.push(result);
             }

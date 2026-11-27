@@ -175,19 +175,13 @@ describe('Enumerable', () => {
         );
     });
 
-    test(
-        'flatMap only flattens one level',
-        {
-            todo: 'Enumerable.js flatMap pushes `...result.flat()`, flattening two levels where the docs (and Array#flatMap) say one',
-        },
-        () => {
-            const list = makeEnumerable([1]);
-            assert.deepEqual(
-                list.flatMap((n) => [n, [n]]),
-                [1, [1]],
-            );
-        },
-    );
+    test('flatMap only flattens one level', () => {
+        const list = makeEnumerable([1]);
+        assert.deepEqual(
+            list.flatMap((n) => [n, [n]]),
+            [1, [1]],
+        );
+    });
 
     test('reduce with and without an initial value', () => {
         const list = makeEnumerable([1, 2, 3]);
