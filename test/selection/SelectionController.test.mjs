@@ -301,22 +301,16 @@ describe('SelectionController', () => {
             ]);
         });
 
-        test(
-            'selectNone cancels a selection still loading',
-            {
-                todo: 'selectNone does not bump _selectionId, so a pending selectAll still selects everything when its ids arrive',
-            },
-            () => {
-                const fixture = makeQuery(4);
-                const selection = new SelectionController({
-                    content: fixture.query,
-                });
-                selection.selectAll();
-                selection.selectNone();
-                fixture.load();
-                assert.equal(selection.get('length'), 0);
-            },
-        );
+        test('selectNone cancels a selection still loading', () => {
+            const fixture = makeQuery(4);
+            const selection = new SelectionController({
+                content: fixture.query,
+            });
+            selection.selectAll();
+            selection.selectNone();
+            fixture.load();
+            assert.equal(selection.get('length'), 0);
+        });
     });
 
     describe('with a focused SingleSelectionController', () => {

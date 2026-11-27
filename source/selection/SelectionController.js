@@ -293,6 +293,7 @@ const SelectionController = Class({
     },
 
     selectNone() {
+        this._selectionId += 1;
         this._anchorIndex = -1;
         this._cursorIndex = 0;
         this._selectedStoreKeys = new Set();
