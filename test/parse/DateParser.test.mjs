@@ -165,18 +165,10 @@ describe('date: weekdays', () => {
         assert.deepEqual(ymd(date('tuesday 4 march')), [2031, 3, 4]);
     });
 
-    test(
-        'searches years in the right direction for a weekday, day and month',
-        {
-            todo:
-                'steps the year by searchMethod (PAST = +1, FUTURE = +2), ' +
-                'so the past searches forwards and the future skips years',
-        },
-        () => {
-            assert.deepEqual(ymd(date('tuesday 4 march', PAST)), [2025, 3, 4]);
-            assert.deepEqual(ymd(date('monday 4 march', FUTURE)), [2030, 3, 4]);
-        },
-    );
+    test('searches years in the right direction for a weekday, day and month', () => {
+        assert.deepEqual(ymd(date('tuesday 4 march', PAST)), [2025, 3, 4]);
+        assert.deepEqual(ymd(date('monday 4 march', FUTURE)), [2030, 3, 4]);
+    });
 
     test('a weekday with a month and year is the first or last in it', () => {
         assert.deepEqual(ymd(date('sat dec 2026')), [2026, 12, 5]);
@@ -222,31 +214,23 @@ describe('date: 29 February', () => {
         assert.deepEqual(ymd(date('feb 29 sun')), [2032, 2, 29]);
     });
 
-    test(
-        'with a weekday terminates when looking to the future',
-        {
-            todo:
-                'from an odd year, the leap year search steps by FUTURE (2) ' +
-                'and never reaches one, so this loops forever',
-        },
-        () => {
-            // Run in a child process so the infinite loop can be killed.
-            const helpers = new URL('./helpers.mjs', import.meta.url).href;
-            const child = spawnSync(
-                process.execPath,
-                [
-                    '--input-type=module',
-                    '-e',
-                    `const { DateParser } = await import(${JSON.stringify(helpers)});
+    test('with a weekday terminates when looking to the future', () => {
+        // Run in a child process so the infinite loop can be killed.
+        const helpers = new URL('./helpers.mjs', import.meta.url).href;
+        const child = spawnSync(
+            process.execPath,
+            [
+                '--input-type=module',
+                '-e',
+                `const { DateParser } = await import(${JSON.stringify(helpers)});
                     const d = DateParser.date('feb 29 sun', DateParser.FUTURE);
                     console.log(d && d.toISOString());`,
-                ],
-                { timeout: 3000, encoding: 'utf8' },
-            );
-            assert.equal(child.signal, null, 'did not finish');
-            assert.equal(child.stdout.trim(), '2032-02-29T00:00:00.000Z');
-        },
-    );
+            ],
+            { timeout: 3000, encoding: 'utf8' },
+        );
+        assert.equal(child.signal, null, 'did not finish');
+        assert.equal(child.stdout.trim(), '2032-02-29T00:00:00.000Z');
+    });
 });
 
 describe('dateTime', () => {

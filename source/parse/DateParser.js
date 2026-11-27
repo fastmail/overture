@@ -383,9 +383,10 @@ const interpreter = {
                 }
             }
             const isFeb29 = day === 29 && month === 1;
+            const step = searchMethod & PAST ? -1 : 1;
             if (isFeb29) {
                 while (!isLeapYear(year)) {
-                    year += searchMethod & PAST ? -1 : 1;
+                    year += step;
                 }
             }
             // Set all three at once: setting the month while the date is
@@ -394,7 +395,7 @@ const interpreter = {
             // If we have a weekday constraint, iterate in the past or future
             // direction until we find a year where that matches.
             if (hasWeekday) {
-                const delta = (isFeb29 ? 4 : 1) * (searchMethod || 1);
+                const delta = (isFeb29 ? 4 : 1) * step;
                 while (date.getDay() !== weekday) {
                     do {
                         year += delta;
