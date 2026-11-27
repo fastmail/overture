@@ -1,3 +1,5 @@
+import { mod } from '../core/Math.js';
+
 // Source: https://drafts.csswg.org/css-color/
 const cssColorNames = {
     aliceblue: 0xf0f8ff,
@@ -277,7 +279,7 @@ class Color {
                 opacity = parseNumber(parts[3], 1);
             }
         } else if (/^hsl/i.test(color) && (parts = splitColor(color))) {
-            const h = parseNumber(parts[0], 360);
+            const h = mod(parseFloat(parts[0]) || 0, 360);
             const s = parseNumber(parts[1], 1);
             const l = parseNumber(parts[2], 1);
             if (parts.length > 3) {

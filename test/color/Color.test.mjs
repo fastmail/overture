@@ -66,14 +66,10 @@ describe('Color.fromCSSColorValue', () => {
         assert.equal(color.opacity, 0.75);
     });
 
-    test(
-        'wraps a negative hsl() hue around the colour wheel',
-        { todo: 'parseNumber clamps the hue to [0, 360] rather than wrapping' },
-        () => {
-            assert.equal(parse('hsl(-120, 100%, 50%)').h, 240);
-            assert.equal(parse('hsl(480, 100%, 50%)').h, 120);
-        },
-    );
+    test('wraps a negative hsl() hue around the colour wheel', () => {
+        assert.equal(parse('hsl(-120, 100%, 50%)').h, 240);
+        assert.equal(parse('hsl(480, 100%, 50%)').h, 120);
+    });
 
     test('returns null for values it does not understand', () => {
         assert.equal(parse('nonsense'), null);
