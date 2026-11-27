@@ -2,14 +2,14 @@
     "name": "OvertureJS",
     "author": "Neil Jenkins <neil@nmjenkins.com>",
     "version": "1.0.0",
+    "private": true,
     "description": "Overture is a powerful basis for building fast web applications with performance at or surpassing native apps. It is borne from the general-purpose frontend code that powers Fastmail.",
     "type": "module",
     "engines": {
-        "node": ">=6",
-        "npm": ">=4"
+        "node": ">=20"
     },
     "scripts": {
-        "test": "node --test 'test/**/*.test.mjs'",
+        "test": "node --test $(find test -name '*.test.mjs')",
         "lint": "npm run lint-eslint && npm run lint-prettier",
         "lint-eslint": "eslint source",
         "lint-prettier": "prettier --check source",

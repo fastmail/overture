@@ -8,7 +8,6 @@ package is imported.
 
 ```sh
 npm test                              # all test files under test/
-node --test 'test/**/*.test.mjs'      # same thing, directly
 node --test test/datastore/query/WindowedQuery.test.mjs   # a single file
 ```
 
