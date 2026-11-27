@@ -97,11 +97,13 @@ const getRule = function (rules, offset, datetime, isUTC, recurse) {
                 }
             }
 
-            // If we're converting from UTC, the time could be valid twice
-            // or invalid. We should pick the rule to follow RFC5545 guidance:
-            // Presume the earlier rule is still in effect in both cases
+            // If we're converting from local time, the time could be valid
+            // twice or invalid. We should pick the rule to follow RFC5545
+            // guidance: Presume the earlier rule is still in effect in both
+            // cases. So the rule starts at the later of the transition's
+            // local times before and after the change.
             if (!isUTC) {
-                ruleDate.add(rule[9], 'second', true);
+                let prevSave = 0;
                 if (Math.abs(ruleDate - datetime) <= 3 * 60 * 60 * 1000) {
                     prevRule =
                         prevRule ||
@@ -113,9 +115,17 @@ const getRule = function (rules, offset, datetime, isUTC, recurse) {
                             true,
                         );
                     if (prevRule) {
-                        ruleDate.add(prevRule[9], 'second', true);
+                        prevSave = prevRule[9];
                     }
                 }
+                // ruleDate is in standard time, except for a wall-clock rule,
+                // where it already includes the previous rule's save.
+                ruleDate.add(
+                    Math.max(rule[9], prevSave) -
+                        (rule[8] === 2 ? prevSave : 0),
+                    'second',
+                    true,
+                );
             }
 
             // Does this replace a previously found rule?

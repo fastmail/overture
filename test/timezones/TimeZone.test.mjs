@@ -167,22 +167,16 @@ describe('TimeZone#convertDateToUTC', () => {
         );
     });
 
-    test(
-        'wall times in the hour after a wall-clock-rule fall-back are in standard time',
-        {
-            todo: 'getRule treats 02:00–02:59 local on the US fall-back day as still EDT, an hour early',
-        },
-        () => {
-            assert.equal(
-                iso(
-                    zone('America/New_York').convertDateToUTC(
-                        utc(2024, 10, 3, 2, 30),
-                    ),
+    test('wall times in the hour after a wall-clock-rule fall-back are in standard time', () => {
+        assert.equal(
+            iso(
+                zone('America/New_York').convertDateToUTC(
+                    utc(2024, 10, 3, 2, 30),
                 ),
-                '2024-11-03T07:30',
-            );
-        },
-    );
+            ),
+            '2024-11-03T07:30',
+        );
+    });
 });
 
 describe('TimeZone#getTZAbbr', () => {
