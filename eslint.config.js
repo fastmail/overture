@@ -139,11 +139,4 @@ export default [
             'overture/switch-view-usage': 'error',
         },
     },
-    {
-        files: ['**/Overture.js'],
-        rules: {
-            'import/exports-last': 'off',
-            'import/no-namespace': 'off',
-        },
-    },
 ];

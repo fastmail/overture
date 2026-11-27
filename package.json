@@ -3,15 +3,12 @@
     "author": "Neil Jenkins <neil@nmjenkins.com>",
     "version": "1.0.0",
     "description": "Overture is a powerful basis for building fast web applications with performance at or surpassing native apps. It is borne from the general-purpose frontend code that powers Fastmail.",
-    "main": "./dist/O.js",
     "type": "module",
     "engines": {
         "node": ">=6",
         "npm": ">=4"
     },
     "scripts": {
-        "prepare": "npm run build",
-        "build": "./build.js",
         "test": "node --test 'test/**/*.test.mjs'",
         "lint": "npm run lint-eslint && npm run lint-prettier",
         "lint-eslint": "eslint source",
@@ -27,7 +24,6 @@
         "url": "https://github.com/fastmail/overture/issues"
     },
     "devDependencies": {
-        "esbuild": "^0.27.3",
         "eslint": "^9.39.2",
         "eslint-plugin-import": "^2.32.0",
         "eslint-plugin-overture": "file:eslint-plugin-overture",

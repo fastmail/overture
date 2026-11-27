@@ -3,15 +3,6 @@ Overture
 
 Overture is a JavaScript library that contains all the tools you need to build a slick, modern web app. It was originally built to power [Fastmail](https://www.fastmail.com)'s awesome webmail.
 
-You can find API documentation and download a pre-built copy of the library from <http://overturejs.com>.
+You can find API documentation at <http://overturejs.com>.
 
 Overture is MIT licensed. No animals were harmed in the making of this code.
-
-Building from Source
---------------------
-
-Prerequisites: just Node
-
-    git clone https://github.com/fastmail/overture.git
-    cd overture
-    make
