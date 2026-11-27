@@ -98,6 +98,25 @@ describe('threeFingerSwipe', () => {
         assert.deepEqual(swipes(), []);
     });
 
+    test('does not count a swipe once a fourth finger is down', () => {
+        threeFingerSwipe.start({
+            target,
+            touches: fingers(0, 0),
+            changedTouches: fingers(0, 0),
+        });
+        threeFingerSwipe.start({
+            target,
+            touches: fingers(0, 0, [0, 1, 2, 3]),
+            changedTouches: fingers(0, 0, [3]),
+        });
+        threeFingerSwipe.end({
+            target,
+            touches: fingers(50, 0, [1, 2, 3]),
+            changedTouches: fingers(50, 0, [0]),
+        });
+        assert.deepEqual(swipes(), []);
+    });
+
     test('each start is only good for one swipe', () => {
         swipe(50, 0);
         threeFingerSwipe.end({

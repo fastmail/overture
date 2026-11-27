@@ -39,7 +39,10 @@ const threeFingerSwipe = new Gesture({
     end(event) {
         const startPosition = this._touchStartPosition;
         this._touchStartPosition = null;
-        if (!startPosition || event.touches > 3) {
+        if (
+            !startPosition ||
+            event.touches.length + event.changedTouches.length > 3
+        ) {
             return;
         }
 
