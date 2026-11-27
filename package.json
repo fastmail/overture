@@ -9,7 +9,7 @@
         "node": ">=20"
     },
     "scripts": {
-        "test": "node --test $(find test -name '*.test.mjs')",
+        "test": "node --test $(find test -name '*.test.mjs') $(find eslint-plugin-overture/tests -name '*.js')",
         "lint": "npm run lint-eslint && npm run lint-prettier",
         "lint-eslint": "eslint source",
         "lint-prettier": "prettier --check source",

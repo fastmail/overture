@@ -27,7 +27,7 @@ const LONGFORM_METHOD_STRING_LITERAL_ERROR = { message: "Expected longform metho
 const ALL_SHORTHAND_ERROR = { message: "Expected shorthand for all properties.", type: "ObjectExpression" };
 const MIXED_SHORTHAND_ERROR = { message: "Unexpected mix of shorthand and non-shorthand properties.", type: "ObjectExpression" };
 
-const ruleTester = new RuleTester({ parserOptions: { ecmaVersion: 2018 } });
+const ruleTester = new RuleTester({ languageOptions: { ecmaVersion: 2018 } });
 
 ruleTester.run("object-shorthand", rule, {
     valid: [
@@ -177,7 +177,7 @@ ruleTester.run("object-shorthand", rule, {
         {
             code: "var x = {foo: foo, bar: bar, ...baz}",
             options: ["never"],
-            parserOptions: { ecmaVersion: 2018 }
+            languageOptions: { ecmaVersion: 2018 }
         },
 
         // consistent
@@ -200,22 +200,22 @@ ruleTester.run("object-shorthand", rule, {
         {
             code: "var x = {...bar}",
             options: ["consistent-as-needed"],
-            parserOptions: { ecmaVersion: 2018 }
+            languageOptions: { ecmaVersion: 2018 }
         },
         {
             code: "var x = {foo, bar, ...baz}",
             options: ["consistent"],
-            parserOptions: { ecmaVersion: 2018 }
+            languageOptions: { ecmaVersion: 2018 }
         },
         {
             code: "var x = {bar: baz, ...qux}",
             options: ["consistent"],
-            parserOptions: { ecmaVersion: 2018 }
+            languageOptions: { ecmaVersion: 2018 }
         },
         {
             code: "var x = {...foo, bar: bar, baz: baz}",
             options: ["consistent"],
-            parserOptions: { ecmaVersion: 2018 }
+            languageOptions: { ecmaVersion: 2018 }
         },
 
         // consistent-as-needed
@@ -254,17 +254,17 @@ ruleTester.run("object-shorthand", rule, {
         {
             code: "var x = {bar, ...baz}",
             options: ["consistent-as-needed"],
-            parserOptions: { ecmaVersion: 2018 }
+            languageOptions: { ecmaVersion: 2018 }
         },
         {
             code: "var x = {bar: baz, ...qux}",
             options: ["consistent-as-needed"],
-            parserOptions: { ecmaVersion: 2018 }
+            languageOptions: { ecmaVersion: 2018 }
         },
         {
             code: "var x = {...foo, bar, baz}",
             options: ["consistent-as-needed"],
-            parserOptions: { ecmaVersion: 2018 }
+            languageOptions: { ecmaVersion: 2018 }
         },
 
         // avoidExplicitReturnArrows
@@ -511,19 +511,19 @@ ruleTester.run("object-shorthand", rule, {
         {
             code: "({ foo: async function () {} })",
             output: "({ async foo () {} })",
-            parserOptions: { ecmaVersion: 8 },
+            languageOptions: { ecmaVersion: 8 },
             errors: [METHOD_ERROR]
         },
         {
             code: "({ 'foo': async function() {} })",
             output: "({ async 'foo'() {} })",
-            parserOptions: { ecmaVersion: 8 },
+            languageOptions: { ecmaVersion: 8 },
             errors: [METHOD_ERROR]
         },
         {
             code: "({ [foo]: async function() {} })",
             output: "({ async [foo]() {} })",
-            parserOptions: { ecmaVersion: 8 },
+            languageOptions: { ecmaVersion: 8 },
             errors: [METHOD_ERROR]
         },
         {
@@ -539,7 +539,7 @@ ruleTester.run("object-shorthand", rule, {
         {
             code: "({ [ foo ]: async function() {} })",
             output: "({ async [ foo ]() {} })",
-            parserOptions: { ecmaVersion: 8 },
+            languageOptions: { ecmaVersion: 8 },
             errors: [METHOD_ERROR]
         },
         {
@@ -591,7 +591,7 @@ ruleTester.run("object-shorthand", rule, {
         {
             code: "({ [(foo)]: async function() { return; } })",
             output: "({ async [(foo)]() { return; } })",
-            parserOptions: { ecmaVersion: 8 },
+            languageOptions: { ecmaVersion: 8 },
             errors: [METHOD_ERROR]
         },
         {
@@ -609,7 +609,7 @@ ruleTester.run("object-shorthand", rule, {
             code: "({ async [(foo)]() { return; } })",
             output: "({ [(foo)]: async function() { return; } })",
             options: ["never"],
-            parserOptions: { ecmaVersion: 8 },
+            languageOptions: { ecmaVersion: 8 },
             errors: [LONGFORM_METHOD_ERROR]
         },
         {
@@ -640,14 +640,14 @@ ruleTester.run("object-shorthand", rule, {
             code: "({ async foo() { return; } })",
             output: "({ foo: async function() { return; } })",
             options: ["never"],
-            parserOptions: { ecmaVersion: 8 },
+            languageOptions: { ecmaVersion: 8 },
             errors: [LONGFORM_METHOD_ERROR]
         },
         {
             code: "({ *['foo bar']() { return; } })",
             output: "({ ['foo bar']: function*() { return; } })",
             options: ["never"],
-            parserOptions: { ecmaVersion: 8 },
+            languageOptions: { ecmaVersion: 8 },
             errors: [LONGFORM_METHOD_ERROR]
         },
         {
@@ -708,14 +708,14 @@ ruleTester.run("object-shorthand", rule, {
             code: "var x = {foo: foo, bar: baz, ...qux}",
             output: "var x = {foo, bar: baz, ...qux}",
             options: ["always"],
-            parserOptions: { ecmaVersion: 2018 },
+            languageOptions: { ecmaVersion: 2018 },
             errors: [PROPERTY_ERROR]
         },
         {
             code: "var x = {foo, bar: baz, ...qux}",
             output: "var x = {foo: foo, bar: baz, ...qux}",
             options: ["never"],
-            parserOptions: { ecmaVersion: 2018 },
+            languageOptions: { ecmaVersion: 2018 },
             errors: [LONGFORM_PROPERTY_ERROR]
         },
 
@@ -768,7 +768,7 @@ ruleTester.run("object-shorthand", rule, {
             code: "var x = {foo, bar: baz, ...qux}",
             output: null,
             options: ["consistent"],
-            parserOptions: { ecmaVersion: 2018 },
+            languageOptions: { ecmaVersion: 2018 },
             errors: [MIXED_SHORTHAND_ERROR]
         },
 
@@ -796,14 +796,14 @@ ruleTester.run("object-shorthand", rule, {
             code: "var x = {a: a, b: b, ...baz}",
             output: null,
             options: ["consistent-as-needed"],
-            parserOptions: { ecmaVersion: 2018 },
+            languageOptions: { ecmaVersion: 2018 },
             errors: [ALL_SHORTHAND_ERROR]
         },
         {
             code: "var x = {foo, bar: bar, ...qux}",
             output: null,
             options: ["consistent-as-needed"],
-            parserOptions: { ecmaVersion: 2018 },
+            languageOptions: { ecmaVersion: 2018 },
             errors: [MIXED_SHORTHAND_ERROR]
         },
 
@@ -932,14 +932,14 @@ ruleTester.run("object-shorthand", rule, {
             code: "({ a: 1, foo: async (bar = 1) => { return; } })",
             output: "({ a: 1, async foo(bar = 1) { return; } })",
             options: ["always", { avoidExplicitReturnArrows: true }],
-            parserOptions: { ecmaVersion: 8 },
+            languageOptions: { ecmaVersion: 8 },
             errors: [METHOD_ERROR]
         },
         {
             code: "({ [ foo ]: async bar => { return; } })",
             output: "({ async [ foo ](bar) { return; } })",
             options: ["always", { avoidExplicitReturnArrows: true }],
-            parserOptions: { ecmaVersion: 8 },
+            languageOptions: { ecmaVersion: 8 },
             errors: [METHOD_ERROR]
         },
         {

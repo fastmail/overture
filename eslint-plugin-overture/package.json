@@ -11,17 +11,13 @@
     "main": "lib/index.js",
     "scripts": {
         "lint": "eslint lib tests",
-        "test": "mocha tests --recursive"
+        "test": "node --test $(find tests -name '*.js')"
     },
     "devDependencies": {
-        "eslint": "^9.39.3",
-        "mocha": "^6.2.3"
+        "eslint": "^9.39.3"
     },
     "peerDependencies": {
         "eslint": ">=9"
-    },
-    "engines": {
-        "node": ">=6"
     },
     "license": "MIT"
 }
