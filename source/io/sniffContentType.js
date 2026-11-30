@@ -7,6 +7,9 @@ const sniffContentType = (type, name) => {
         case 'application/png':
             type = 'image/png';
             break;
+        case 'application/ics':
+            type = 'text/calendar';
+            break;
         case 'application/x-any': // Garbage created by JAVA mail (I think)
         case 'application/word': // Seen in the wild for a PDF
         case 'application/binary': // Seen in the wild for a PDF
@@ -38,6 +41,8 @@ const sniffContentType = (type, name) => {
                 /\.eml$/i.test(name)
             ) {
                 type = 'message/rfc822';
+            } else if (/\.ics$/i.test(name)) {
+                type = 'text/calendar';
             }
             break;
     }
