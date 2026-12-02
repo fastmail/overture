@@ -52,6 +52,33 @@ describe('PopOverView show and hide', () => {
         popOver.hide();
     });
 
+    test('is a dialog, labelled if asked, unless events outside are allowed', () => {
+        const { popOver, show } = setup();
+        show({ ariaLabelledBy: 'menu-button' });
+        flush();
+        const layer = popOver.get('layer');
+        assert.equal(layer.getAttribute('role'), 'dialog');
+        assert.equal(layer.getAttribute('aria-labelledby'), 'menu-button');
+        show({ allowEventsOutside: true });
+        flush();
+        assert.equal(layer.getAttribute('role'), null);
+        assert.equal(layer.getAttribute('aria-modal'), null);
+        popOver.hide();
+    });
+
+    test('a dialog is named after the view it is aligned with', () => {
+        const { popOver, anchor, show } = setup();
+        anchor.set('label', 'Create folder');
+        show();
+        flush();
+        const layer = popOver.get('layer');
+        assert.equal(layer.getAttribute('aria-labelledby'), anchor.get('id'));
+        show({ ariaLabel: 'Pick a colour' });
+        flush();
+        assert.equal(layer.getAttribute('aria-label'), 'Pick a colour');
+        popOver.hide();
+    });
+
     test('hide removes it and its content and calls onHide', () => {
         const { root, popOver, content, show } = setup();
         const hidden = [];

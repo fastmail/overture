@@ -49,9 +49,42 @@ const PopOverView = Class({
 
     positioning: 'absolute',
 
-    ariaAttributes: {
-        modal: 'true',
-    },
+    /**
+        Property: O.PopOverView#isDialog
+        Type: Boolean
+
+        Is the pop over a modal dialog to screen readers? True if it captures
+        events outside it, unless it's a menu, which has a role of its own.
+        Others, such as autocomplete suggestions, leave focus in the field
+        that opened them, and aria-modal would hide that field from screen
+        readers.
+    */
+    isDialog: function () {
+        const options = this.get('options');
+        return (
+            !!options?.view &&
+            !options.allowEventsOutside &&
+            !options.view.isMenuView
+        );
+    }.property('options'),
+
+    ariaAttributes: function () {
+        if (!this.get('isDialog')) {
+            return null;
+        }
+        const options = this.get('options');
+        const alignWithView = options.alignWithView;
+        const ariaAttributes = { role: 'dialog', modal: 'true' };
+        // Unless given a name, it's named after the button that opened it.
+        if (options.ariaLabel) {
+            ariaAttributes.label = options.ariaLabel;
+        } else if (options.ariaLabelledBy) {
+            ariaAttributes.labelledby = options.ariaLabelledBy;
+        } else if (typeof alignWithView.get('label') === 'string') {
+            ariaAttributes.labelledby = alignWithView.get('id');
+        }
+        return ariaAttributes;
+    }.property('options'),
 
     draw(/* layer */) {
         const children = [

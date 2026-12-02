@@ -101,6 +101,18 @@ const MenuButtonView = Class({
     menuView: null,
 
     /**
+        Property: O.MenuButtonView#ariaHasPopup
+        Type: String
+        Default: 'menu'
+
+        What the button opens, for screen readers: 'menu', or 'dialog' if
+        the menuView is some other kind of view. It's corrected when the
+        button is activated, but set it if the menuView is created lazily, so
+        it's right before then.
+    */
+    ariaHasPopup: 'menu',
+
+    /**
         Property: O.MenuButtonView#destroyMenuViewOnClose
         Type: Boolean
 
@@ -154,6 +166,7 @@ const MenuButtonView = Class({
 
     didCreateLayer(layer) {
         MenuButtonView.parent.didCreateLayer.call(this, layer);
+        layer.setAttribute('aria-haspopup', this.get('ariaHasPopup'));
         layer.setAttribute('aria-expanded', 'false');
     },
 
@@ -186,6 +199,11 @@ const MenuButtonView = Class({
             const wasFocused = document.activeElement;
             const menuView = this.get('menuView');
             this.set('menuViewId', menuView.get('id'));
+            this.set('ariaHasPopup', menuView.isMenuView ? 'menu' : 'dialog');
+            this.get('layer').setAttribute(
+                'aria-haspopup',
+                this.get('ariaHasPopup'),
+            );
             let popOverView;
             let menuOptionView;
             const popOverOptions = Object.assign(
@@ -193,6 +211,7 @@ const MenuButtonView = Class({
                     view: menuView,
                     alignWithView: buttonView,
                     alignEdge: this.get('alignMenu'),
+                    ariaLabelledBy: this.get('id'),
                     onHide() {
                         buttonView.set('isActive', false);
                         if (wasFocused) {
