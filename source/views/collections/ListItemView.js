@@ -36,8 +36,14 @@ const ListItemView = Class({
             return null;
         }
         const ariaAttributes = { role };
-        if (this.get('selection')) {
-            ariaAttributes.selected = this.get('isSelected') + '';
+        // A list item can't be selected; its own controls must say so. A row
+        // only says when it is selected: screen readers otherwise add "not
+        // selected" to every row as you move through the grid.
+        if (this.get('selection') && role !== 'listitem') {
+            const isSelected = this.get('isSelected');
+            if (role !== 'row' || isSelected) {
+                ariaAttributes.selected = isSelected + '';
+            }
         }
         const position = this.get('index') + 1;
         if (role === 'row') {

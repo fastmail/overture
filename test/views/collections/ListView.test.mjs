@@ -324,3 +324,46 @@ describe('ListView focus and selection', () => {
         assert.equal(observers(selection, 'selectedStoreKeys'), 0);
     });
 });
+
+describe('ListView item roles', () => {
+    const attrs = (layer, names) =>
+        Object.fromEntries(
+            names.map((name) => [name, layer.getAttribute('aria-' + name)]),
+        );
+    const selection = new Obj({
+        selectedStoreKeys: [],
+        isStoreKeySelected: () => false,
+    });
+
+    test('option items make a listbox, with their selected state', () => {
+        const { list } = setup({ itemRole: 'option', selection });
+        assert.equal(list.get('layer').getAttribute('role'), 'listbox');
+        assert.equal(
+            list.get('layer').getAttribute('aria-multiselectable'),
+            'true',
+        );
+        const layer = list.get('childViews')[1].get('layer');
+        assert.equal(layer.getAttribute('role'), 'option');
+        assert.deepEqual(attrs(layer, ['selected', 'posinset', 'setsize']), {
+            selected: 'false',
+            posinset: '2',
+            setsize: '3',
+        });
+    });
+
+    test('listitem items make a list, with no selected state', () => {
+        const { list } = setup({ itemRole: 'listitem', selection });
+        assert.equal(list.get('layer').getAttribute('role'), 'list');
+        assert.equal(
+            list.get('layer').getAttribute('aria-multiselectable'),
+            null,
+        );
+        const layer = list.get('childViews')[2].get('layer');
+        assert.equal(layer.getAttribute('role'), 'listitem');
+        assert.deepEqual(attrs(layer, ['selected', 'posinset', 'setsize']), {
+            selected: null,
+            posinset: '3',
+            setsize: '3',
+        });
+    });
+});

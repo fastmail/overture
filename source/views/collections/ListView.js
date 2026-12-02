@@ -68,9 +68,10 @@ const ListView = Class({
         Type: String|null
         Default: null
 
-        The ARIA role of each item: 'option' to make the list a listbox, or
+        The ARIA role of each item: 'option' to make the list a listbox,
         'row' for a read-only grid (the item view must then draw its own
-        gridcells).
+        gridcells), or 'listitem' for a plain list, whose items have
+        controls of their own (e.g. a checkbox to select it).
         Items then report their selected state and position, which screen
         readers can't work out themselves when only part of the list is
         rendered. If null, no roles are set.
@@ -112,13 +113,18 @@ const ListView = Class({
             return null;
         }
         const ariaAttributes = {
-            role: itemRole === 'row' ? 'grid' : 'listbox',
+            role:
+                itemRole === 'row'
+                    ? 'grid'
+                    : itemRole === 'listitem'
+                      ? 'list'
+                      : 'listbox',
         };
         const ariaLabel = this.get('ariaLabel');
         if (ariaLabel) {
             ariaAttributes.label = ariaLabel;
         }
-        if (this.get('selection')) {
+        if (this.get('selection') && itemRole !== 'listitem') {
             ariaAttributes.multiselectable = 'true';
         }
         if (itemRole === 'row') {
