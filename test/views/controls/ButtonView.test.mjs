@@ -115,6 +115,22 @@ describe('ButtonView rendering', () => {
         assert.equal(layer.disabled, true);
     });
 
+    test('a toggle exposes isActive as aria-pressed', () => {
+        const button = mount(new ButtonView({ label: 'Bold', isToggle: true }));
+        const layer = button.get('layer');
+        assert.equal(layer.getAttribute('aria-pressed'), 'false');
+        button.set('isActive', true);
+        flush();
+        assert.equal(layer.getAttribute('aria-pressed'), 'true');
+    });
+
+    test('other buttons have no aria-pressed', () => {
+        const button = mount(new ButtonView({ label: 'Menu' }));
+        button.set('isActive', true);
+        flush();
+        assert.equal(button.get('layer').getAttribute('aria-pressed'), null);
+    });
+
     test('tooltip is drawn as the title', () => {
         const button = mount(new ButtonView({ tooltip: 'Do it' }));
         assert.equal(button.get('layer').title, 'Do it');

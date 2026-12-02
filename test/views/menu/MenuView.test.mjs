@@ -229,8 +229,8 @@ describe('MenuView keyboard', () => {
         assert.equal(archive.get('ariaAttributes'), null);
     });
 
-    test('a pressed toggle is a checked menuitemcheckbox while in the menu', () => {
-        const bold = button('Bold', { ariaAttributes: { pressed: 'true' } });
+    test('a toggle button is a menuitemcheckbox while in the menu', () => {
+        const bold = button('Bold', { isToggle: true, isActive: true });
         const { menu } = makeMenu([bold]);
         flush();
         const layer = bold.get('layer');
@@ -241,22 +241,15 @@ describe('MenuView keyboard', () => {
         assert.equal(layer.hasAttribute('role'), false);
         assert.equal(layer.hasAttribute('aria-checked'), false);
         assert.equal(layer.getAttribute('aria-pressed'), 'true');
-        assert.deepEqual(bold.get('ariaAttributes'), { pressed: 'true' });
     });
 
-    test('an item with computed ariaAttributes keeps its menu role', () => {
-        const item = button('Computed', {
-            isOn: false,
-            ariaAttributes: function () {
-                return { pressed: String(this.get('isOn')) };
-            }.property('isOn'),
-        });
-        const { menu } = makeMenu([item]);
+    test('a toggle button in the menu follows its state', () => {
+        const bold = button('Bold', { isToggle: true });
+        const { menu } = makeMenu([bold]);
         flush();
-        const layer = item.get('layer');
-        assert.equal(layer.getAttribute('role'), 'menuitemcheckbox');
+        const layer = bold.get('layer');
         assert.equal(layer.getAttribute('aria-checked'), 'false');
-        item.set('isOn', true);
+        bold.set('isActive', true);
         flush();
         assert.equal(layer.getAttribute('role'), 'menuitemcheckbox');
         assert.equal(layer.getAttribute('aria-checked'), 'true');

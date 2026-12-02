@@ -13,6 +13,9 @@ const POINTER_LOCATIONS_TRACKED = 3;
 const AIM_RECHECK_DELAY = 100;
 const AIM_TOLERANCE = 40;
 
+// The item view properties its menu role depends on
+const ITEM_STATE_KEYS = ['ariaAttributes', 'isToggle', 'isActive'];
+
 const recentPointerLocations = [];
 
 const cross = (o, a, b) =>
@@ -101,9 +104,9 @@ const MenuOptionView = Class({
         Gives the item view (usually a button) the role its menu wants: a menu
         item or, in a filter menu's listbox, an option. An item that sets
         aria-checked is a menuitemcheckbox in a menu. So is a toggle button
-        that sets aria-pressed, which menu items and options don't support:
-        its pressed state is shown as aria-checked instead. Items that
-        declare a role of their own keep it.
+        (see <O.ButtonView#isToggle>), whose aria-pressed menu items and
+        options don't support: its state is shown as aria-checked instead.
+        Items that declare a role of their own keep it.
 
         These are set on the item's layer rather than in its ariaAttributes,
         because the same view may be shown outside a menu too (e.g. a toolbar
@@ -114,36 +117,30 @@ const MenuOptionView = Class({
         const itemView = this.get('childViews')[0];
         const menuView = this.getMenuView();
         const layerTag = itemView?.get('layerTag');
-        const ariaAttributes = itemView?.get('ariaAttributes');
+        const ariaAttributes = itemView?.get('ariaAttributes') || {};
         if (
             !menuView ||
             (layerTag !== 'button' && layerTag !== 'a') ||
-            ariaAttributes?.role
+            ariaAttributes.role
         ) {
             this.undoItemRole();
             return;
         }
         const layer = itemView.get('layer');
-        const isPressable =
-            !!ariaAttributes &&
-            'pressed' in ariaAttributes &&
-            !('checked' in ariaAttributes);
+        const isChecked = 'checked' in ariaAttributes;
+        const isToggle = !isChecked && !!itemView.get('isToggle');
         let role = menuView.get('showFilter') ? 'option' : 'menuitem';
-        if (
-            role === 'menuitem' &&
-            ariaAttributes &&
-            ('checked' in ariaAttributes || isPressable)
-        ) {
+        if (role === 'menuitem' && (isChecked || isToggle)) {
             role = 'menuitemcheckbox';
         }
         layer.setAttribute('role', role);
         this._didSetItemRole = true;
-        if (isPressable) {
-            layer.setAttribute('aria-checked', ariaAttributes.pressed);
+        if (isToggle) {
+            layer.setAttribute('aria-checked', itemView.get('isActive') + '');
             layer.removeAttribute('aria-pressed');
             this._didMapPressed = true;
         } else if (this._didMapPressed) {
-            if (!ariaAttributes || !('checked' in ariaAttributes)) {
+            if (!isChecked) {
                 layer.removeAttribute('aria-checked');
             }
             this._didMapPressed = false;
@@ -168,18 +165,16 @@ const MenuOptionView = Class({
                 if (!('checked' in ariaAttributes)) {
                     layer.removeAttribute('aria-checked');
                 }
-                if ('pressed' in ariaAttributes) {
-                    layer.setAttribute('aria-pressed', ariaAttributes.pressed);
-                }
+                itemView.redrawIsActive(layer);
             }
         }
         this._didSetItemRole = false;
         this._didMapPressed = false;
     },
 
-    // The item redraws its ARIA attributes in the render queue, which would
-    // put back an aria-pressed removed now, so this waits until after that.
-    itemAriaAttributesDidChange() {
+    // The item redraws in the render queue, which would put back an
+    // aria-pressed removed now, so this waits until after that.
+    itemStateDidChange() {
         queueFn('after', this.redrawItemRoleIfInDocument, this);
     },
 
@@ -192,22 +187,21 @@ const MenuOptionView = Class({
     willEnterDocument() {
         const itemView = this.get('childViews')[0];
         if (itemView) {
-            itemView.addObserverForKey(
-                'ariaAttributes',
-                this,
-                'itemAriaAttributesDidChange',
-            );
+            for (const key of ITEM_STATE_KEYS) {
+                itemView.addObserverForKey(key, this, 'itemStateDidChange');
+            }
             this.redrawItemRole();
         }
         return MenuOptionView.parent.willEnterDocument.call(this);
     },
 
     didLeaveDocument() {
-        this.get('childViews')[0]?.removeObserverForKey(
-            'ariaAttributes',
-            this,
-            'itemAriaAttributesDidChange',
-        );
+        const itemView = this.get('childViews')[0];
+        if (itemView) {
+            for (const key of ITEM_STATE_KEYS) {
+                itemView.removeObserverForKey(key, this, 'itemStateDidChange');
+            }
+        }
         this.undoItemRole();
         return MenuOptionView.parent.didLeaveDocument.call(this);
     },

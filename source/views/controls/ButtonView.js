@@ -102,6 +102,17 @@ const ButtonView = Class({
     isActive: false,
 
     /**
+        Property: O.ButtonView#isToggle
+        Type: Boolean
+        Default: false
+
+        Does the button turn something on and off, such as bold in a text
+        editor? If so, <#isActive> says whether it's on, and is exposed to
+        screen readers as aria-pressed.
+    */
+    isToggle: false,
+
+    /**
         Property: O.ButtonView#isWaiting
         Type: Boolean
         Default: false
@@ -207,6 +218,7 @@ const ButtonView = Class({
 
         this.redrawIsDisabled(layer);
         this.redrawTabIndex(layer);
+        this.redrawIsActive(layer);
 
         return [icon, label];
     },
@@ -224,7 +236,7 @@ const ButtonView = Class({
             property = 'isDisabled';
         }
         return this.propertyNeedsRedraw(self, property, oldValue);
-    }.observes('icon', 'isWaiting', 'label'),
+    }.observes('icon', 'isWaiting', 'label', 'isActive'),
 
     redrawIcon(layer) {
         let icon = this.get('icon');
@@ -232,6 +244,12 @@ const ButtonView = Class({
             icon = document.createComment('icon');
         }
         layer.replaceChild(icon, layer.firstChild);
+    },
+
+    redrawIsActive(layer) {
+        if (this.get('isToggle')) {
+            layer.setAttribute('aria-pressed', this.get('isActive') + '');
+        }
     },
 
     redrawIsDisabled() {
