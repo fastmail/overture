@@ -278,12 +278,28 @@ describe('AutoCompleteController', () => {
             assert.equal(event.defaultPrevented, false);
         });
 
-        test('Tab applies the focused or first suggestion without submitting', () => {
-            const { input, press, submitted } = setup();
+        test('Tab applies the focused suggestion without submitting', () => {
+            const { input, press, submitted } = setup({ autoFocus: true });
             type(input, 'av');
             press('Tab');
             assert.equal(input.get('value'), 'avocado');
             assert.deepEqual(submitted, []);
+        });
+
+        test('Tab applies the first suggestion when previewed as ghost text', () => {
+            const { input, press } = setup();
+            type(input, 'av');
+            input.set('ghost', { content: 'avocado' });
+            press('Tab');
+            assert.equal(input.get('value'), 'avocado');
+        });
+
+        test('Tab moves focus when nothing is focused or previewed', () => {
+            const { input, press } = setup();
+            type(input, 'av');
+            const event = press('Tab');
+            assert.equal(input.get('value'), 'av');
+            assert.equal(event.defaultPrevented, false);
         });
 
         test('Escape hides the suggestions', () => {

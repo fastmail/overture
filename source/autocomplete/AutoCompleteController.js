@@ -302,8 +302,13 @@ const AutoCompleteController = Class({
         const focused = this.get('focused');
         switch (lookupKey(event)) {
             case 'Tab': {
+                // Only take Tab when the user can see what it will accept,
+                // otherwise it must move focus as usual.
                 const suggestion =
-                    focused.get('record') || focused.getAdjacent(1);
+                    focused.get('record') ||
+                    (this.get('inputView').get('ghost')
+                        ? focused.getAdjacent(1)
+                        : null);
                 if (!suggestion) {
                     return;
                 }
