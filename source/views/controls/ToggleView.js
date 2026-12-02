@@ -36,6 +36,17 @@ const ToggleView = Class({
     baseClassName: 'v-Toggle',
 
     /**
+        Property: O.ToggleView#inputAttributes
+        Type: Object|null
+        Default: null
+
+        Overrides default in <O.AbstractInputView#inputAttributes>. A checkbox
+        has no autocomplete, so it doesn't need the "ignore" workaround that
+        text inputs use, which is an invalid token here.
+    */
+    inputAttributes: null,
+
+    /**
         Property: O.ToggleView#className
         Type: String
         Default: 'v-Toggle'
