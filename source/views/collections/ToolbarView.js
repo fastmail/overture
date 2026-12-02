@@ -76,6 +76,16 @@ const OverflowMenuView = Class({
         const button = this.get('shortcuts')[key];
         if (button instanceof MenuButtonView) {
             this.activate(event);
+            // Opened from the keyboard, the overflow menu focuses its first
+            // item unless one is focused already, and a change of focus would
+            // close the submenu.
+            const controller = this.get('menuView').get('controller');
+            const option = controller
+                .get('content')
+                .find((item) => item.get('button') === button);
+            if (option) {
+                controller.focus(option);
+            }
         }
         button.activate(event);
     },

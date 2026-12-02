@@ -1,4 +1,5 @@
 import { Class } from '../../core/Core.js';
+import { announce } from '../../dom/announce.js';
 import { isClickModified, lookupKey } from '../../dom/DOMEvent.js';
 import { bind, bindTwoWay } from '../../foundation/Binding.js';
 import { Obj } from '../../foundation/Object.js';
@@ -18,9 +19,18 @@ const MenuFilterView = Class({
 
     isFiltering: bind('controller*isFiltering'),
 
-    ariaAttributes: {
-        hidden: 'true',
-    },
+    // The accessible name of the input, if it has no placeholder to use.
+    label: null,
+    // The id of the listbox this filters, which the input controls (or
+    // several ids, space-separated, if its options are split across lists).
+    listId: null,
+    // The view of the highlighted option in that list.
+    activeOption: null,
+
+    // Some filters are moved off screen until the user starts typing.
+    ariaAttributes: function () {
+        return this.get('isFiltering') ? null : { hidden: 'true' };
+    }.property('isFiltering'),
 
     className: function () {
         return (
@@ -40,9 +50,41 @@ const MenuFilterView = Class({
                 return null;
             },
         }));
+        this.redrawInputAria();
 
         return searchTextView;
     },
+
+    search: bind('controller*search'),
+
+    // Screen readers don't announce a change of active descendant caused by
+    // typing (only by the arrow keys), so announce the option that typing
+    // has highlighted.
+    announceMatch: function () {
+        const option = this.get('activeOption');
+        if (this.get('listId') && this.get('search') && option) {
+            announce(option.get('layer').textContent.trim());
+        }
+    }
+        .queue('after')
+        .observes('search'),
+
+    redrawInputAria: function () {
+        const input = this._input;
+        const listId = this.get('listId');
+        if (!input || !listId) {
+            return;
+        }
+        input.set('inputAttributes', {
+            ...input.get('inputAttributes'),
+            'role': 'combobox',
+            'aria-label': this.get('label') || this.get('placeholder'),
+            'aria-autocomplete': 'list',
+            'aria-expanded': 'true',
+            'aria-controls': listId,
+            'aria-activedescendant': this.get('activeOption')?.get('id'),
+        });
+    }.observes('listId', 'activeOption'),
 
     // ---
 

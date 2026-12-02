@@ -3,6 +3,7 @@ import { describe, test } from 'node:test';
 
 import {
     document,
+    findViews,
     fire,
     flush,
     installShortcuts,
@@ -11,6 +12,8 @@ import {
 } from '../controls/helpers.mjs';
 
 const { MenuView } = await import('../../../source/views/menu/MenuView.js');
+const { MenuOptionView } =
+    await import('../../../source/views/menu/MenuOptionView.js');
 const { ButtonView } =
     await import('../../../source/views/controls/ButtonView.js');
 const { SearchInputView } =
@@ -66,11 +69,60 @@ const names = (controller) =>
 const press = (view, key, extra) => fire(view, 'keydown', { key, ...extra });
 
 describe('MenuFilterView', () => {
-    test('draws a search input with the placeholder, hidden from AT', () => {
-        const { menu, filter, input } = makeMenu();
+    test('draws a search input with the placeholder', () => {
+        const { menu, input } = makeMenu();
         assert.ok(input instanceof SearchInputView);
         assert.equal(input._domControl.placeholder, 'Filter folders');
+        unmount(menu.get('parentView'));
+    });
+
+    test('is hidden from AT only while not filtering', () => {
+        const { menu, filter, controller } = makeMenu();
+        flush();
+        assert.equal(filter.get('layer').getAttribute('aria-hidden'), null);
+        controller.set('isFiltering', false);
+        flush();
         assert.equal(filter.get('layer').getAttribute('aria-hidden'), 'true');
+        unmount(menu.get('parentView'));
+    });
+
+    test('is a combobox pointing at the highlighted option', () => {
+        const { menu, filter, input } = makeMenu();
+        const control = input._domControl;
+        flush();
+        const [first] = findViews(menu, MenuOptionView);
+        const list = first.get('parentView');
+        assert.equal(control.getAttribute('role'), 'combobox');
+        assert.equal(control.getAttribute('aria-controls'), list.get('id'));
+        assert.equal(list.get('layer').getAttribute('role'), 'listbox');
+        assert.equal(control.getAttribute('aria-activedescendant'), null);
+        press(filter, 'ArrowDown');
+        flush();
+        const button = findViews(menu, MenuOptionView)
+            .find((option) => option.get('isFocused'))
+            .get('childViews')[0];
+        assert.equal(button.get('layer').getAttribute('role'), 'option');
+        assert.equal(
+            control.getAttribute('aria-activedescendant'),
+            button.get('id'),
+        );
+        unmount(menu.get('parentView'));
+    });
+
+    test('typing announces the option it highlights', async () => {
+        const { menu, filter, input } = makeMenu();
+        filter.focus();
+        flush();
+        input._domControl.value = 'dr';
+        fire(input, 'input', { target: input._domControl });
+        flush();
+        // announce() writes to its status region after a short delay
+        await wait(150);
+        flush();
+        const status = document.body.childNodes.find(
+            (node) => node.getAttribute?.('role') === 'status',
+        );
+        assert.equal(status.textContent, 'Drafts');
         unmount(menu.get('parentView'));
     });
 

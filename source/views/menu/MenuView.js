@@ -18,6 +18,8 @@ import { MenuOptionView } from './MenuOptionView.js';
 /* { property, on, queue } from */
 import '../../foundation/Decorators.js';
 
+/*global document */
+
 const MenuOption = Class({
     Name: 'MenuOption',
 
@@ -158,6 +160,19 @@ const MenuView = Class({
 
     isMenuView: true,
     showFilter: false,
+
+    /**
+        Property: O.MenuView#popupRole
+        Type: String
+
+        The role of the menu's list: with a filter, it's a listbox the filter
+        input controls; otherwise a menu. A button that opens it says so with
+        aria-haspopup.
+    */
+    popupRole: function () {
+        return this.get('showFilter') ? 'listbox' : 'menu';
+    }.property('showFilter'),
+
     filterPlaceholder: null,
     closeOnActivate: true,
 
@@ -178,11 +193,22 @@ const MenuView = Class({
         layer.addEventListener('pointerout', this, false);
 
         if (!this.showFilter) {
-            const scrollView = this.scrollView;
-            queueFn('after', scrollView.focus, scrollView);
+            queueFn('after', this.focusMenu, this);
         }
 
         return this;
+    },
+
+    // Focus the menu itself, so screen readers announce it by name; the
+    // arrow keys then move focus to its items.
+    focusMenu() {
+        const listLayer = this.listView?.get('layer');
+        if (listLayer?.isConnected) {
+            listLayer.tabIndex = -1;
+            listLayer.focus({ preventScroll: true });
+        } else {
+            this.scrollView?.focus();
+        }
     },
 
     didLeaveDocument() {
@@ -205,26 +231,69 @@ const MenuView = Class({
 
     draw(/* layer */) {
         const controller = this.get('controller');
+        const showFilter = this.get('showFilter');
+        // A menu is named by the button that opened it, as its pop over is.
+        const labelledBy = showFilter
+            ? null
+            : this.getParent(PopOverView)?.get('options')?.ariaLabelledBy;
+        const listView = (this.listView = new OptionsListView({
+            controller,
+            layerTag: 'ul',
+            ariaAttributes: labelledBy
+                ? { role: 'menu', labelledby: labelledBy }
+                : { role: this.get('popupRole') },
+            content: bind(controller, 'options'),
+            getViewTypeForItem: () => this.get('ItemView'),
+        }));
         return [
-            (this.filterView = this.get('showFilter')
+            (this.filterView = showFilter
                 ? new MenuFilterView({
                       placeholder: this.get('filterPlaceholder'),
                       controller,
+                      listId: listView.get('id'),
                   })
                 : null),
             (this.scrollView = new ScrollView({
                 positioning: 'relative',
                 layout: {},
-                childViews: [
-                    new OptionsListView({
-                        controller,
-                        layerTag: 'ul',
-                        content: bind(controller, 'options'),
-                        getViewTypeForItem: () => this.get('ItemView'),
-                    }),
-                ],
+                childViews: [listView],
             })),
         ];
+    },
+
+    /**
+        Method: O.MenuView#optionFocusDidChange
+
+        Called by an option view when it gains or loses controller focus. Screen
+        readers only announce the highlighted option if it has DOM focus.
+        Without a filter, this moves DOM focus to it, as long as focus is
+        already in the menu, so hovering doesn't steal it from elsewhere. With a
+        filter, focus stays in the filter input, which points to the option with
+        aria-activedescendant instead.
+
+        Parameters:
+            optionView - {O.MenuOptionView} The option view.
+    */
+    optionFocusDidChange(optionView) {
+        const button = optionView.get('childViews')[0];
+        if (!button) {
+            return;
+        }
+        const isFocused = optionView.get('isFocused');
+        const filterView = this.filterView;
+        if (filterView) {
+            if (isFocused) {
+                filterView.set('activeOption', button);
+            } else if (filterView.get('activeOption') === button) {
+                filterView.set('activeOption', null);
+            }
+        } else if (
+            isFocused &&
+            button.get('isInDocument') &&
+            this.get('layer').contains(document.activeElement)
+        ) {
+            button.get('layer').focus({ preventScroll: true });
+        }
     },
 
     hide() {

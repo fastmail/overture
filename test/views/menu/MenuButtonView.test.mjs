@@ -22,6 +22,10 @@ const { FileButtonView } =
     await import('../../../source/views/controls/FileButtonView.js');
 const { PopOverView } =
     await import('../../../source/views/panels/PopOverView.js');
+const { View } = await import('../../../source/views/View.js');
+const { OverflowMenuView } =
+    await import('../../../source/views/collections/ToolbarView.js');
+const { Event: OEvent } = await import('../../../source/foundation/Event.js');
 const { isDestroyed } = await import('../../../source/core/Core.js');
 
 await installShortcuts();
@@ -127,11 +131,115 @@ describe('MenuButtonView showing the menu', () => {
         unmount(button);
     });
 
+    test('says it opens a dialog when its view is not a menu', () => {
+        const form = new View({ className: 'form' });
+        const button = mount(
+            new MenuButtonView({ label: 'Create folder', menuView: form }),
+        );
+        const layer = button.get('layer');
+        assert.equal(layer.getAttribute('aria-haspopup'), 'dialog');
+        button.activate();
+        flush();
+        assert.equal(layer.getAttribute('aria-haspopup'), 'dialog');
+        assert.equal(button.get('popOverView').get('isDialog'), true);
+        button.get('popOverView').hide();
+        unmount(button);
+
+        const declared = mount(
+            new MenuButtonView({ label: 'New', ariaHasPopup: 'dialog' }),
+        );
+        assert.equal(
+            declared.get('layer').getAttribute('aria-haspopup'),
+            'dialog',
+        );
+        unmount(declared);
+    });
+
+    test('says it opens a listbox when its menu has a filter', () => {
+        const button = mount(
+            new MenuButtonView({
+                label: 'Move to',
+                menuView: new MenuView({ showFilter: true, options: [] }),
+            }),
+        );
+        const layer = button.get('layer');
+        assert.equal(layer.getAttribute('aria-haspopup'), 'listbox');
+        button.activate();
+        flush();
+        assert.equal(layer.getAttribute('aria-haspopup'), 'listbox');
+        button.get('popOverView').hide();
+        unmount(button);
+    });
+
+    test('does not create a lazy menu to say what it opens', () => {
+        let created = 0;
+        const button = mount(
+            new MenuButtonView({
+                label: 'Move to',
+                ariaHasPopup: 'listbox',
+                menuView: function () {
+                    created += 1;
+                    return new MenuView({ showFilter: true, options: [] });
+                }.property(),
+            }),
+        );
+        assert.equal(created, 0);
+        assert.equal(
+            button.get('layer').getAttribute('aria-haspopup'),
+            'listbox',
+        );
+        unmount(button);
+    });
+
     test('records keyboard activation', () => {
         const { button, popOver } = makeButton();
         fire(button, 'keydown', { key: 'Enter' });
         assert.equal(button.get('isActive'), true);
         assert.equal(button.isKeyActivation, true);
+        popOver.hide();
+        unmount(button);
+    });
+
+    test('opened from the keyboard, the menu starts on its first item', () => {
+        const { button, menuView, popOver } = makeButton();
+        button.focus();
+        fire(button, 'keydown', { key: 'Enter' });
+        flush();
+        const [first] = optionViewsOf(menuView);
+        assert.equal(first.get('isFocused'), true);
+        assert.ok(
+            document.activeElement === first.get('childViews')[0].get('layer'),
+        );
+        popOver.hide();
+        unmount(button);
+    });
+
+    test('the pop over of a menu is not a dialog; the menu has the role', () => {
+        const { button, popOver } = makeButton();
+        button.activate();
+        flush();
+        assert.equal(popOver.get('isDialog'), false);
+        assert.equal(popOver.get('layer').getAttribute('role'), null);
+        assert.equal(popOver.get('layer').getAttribute('aria-modal'), null);
+        popOver.hide();
+        unmount(button);
+    });
+
+    test('opened by pointer, the menu itself takes focus, named by the button', () => {
+        const { button, menuView, popOver } = makeButton();
+        button.activate();
+        flush();
+        const list = optionViewsOf(menuView)[0].get('parentView');
+        assert.ok(document.activeElement === list.get('layer'));
+        assert.equal(list.get('layer').getAttribute('role'), 'menu');
+        assert.equal(
+            list.get('layer').getAttribute('aria-labelledby'),
+            button.get('id'),
+        );
+        assert.equal(
+            optionViewsOf(menuView).some((view) => view.get('isFocused')),
+            false,
+        );
         popOver.hide();
         unmount(button);
     });
@@ -201,6 +309,12 @@ describe('MenuButtonView in a menu', () => {
         const { outer, subButton } = makeNested();
         assert.equal(subButton.get('isInMenu'), true);
         assert.equal(outer.get('isInMenu'), false);
+        for (const button of [outer, subButton]) {
+            assert.equal(
+                button.get('layer').getAttribute('aria-haspopup'),
+                'menu',
+            );
+        }
         outer.get('popOverView').hide();
         unmount(outer);
     });
@@ -257,6 +371,35 @@ describe('MenuButtonView in a menu', () => {
         assert.equal(subButton.get('isActive'), false);
         parentPopOver.hide();
         unmount(outer);
+    });
+
+    test("a toolbar overflow item's shortcut opens its submenu", () => {
+        const subMenu = new MenuView({ options: [option('Sub')] });
+        const subButton = new MenuButtonView({
+            label: 'Move',
+            shortcut: 'm',
+            menuView: subMenu,
+        });
+        const overflow = mount(
+            new OverflowMenuView({
+                label: 'More',
+                menuView: new MenuView({
+                    options: [option('One'), subButton],
+                }),
+            }),
+        );
+        overflow.activateButton(
+            new OEvent('keydown', overflow, { key: 'm', targetView: overflow }),
+        );
+        flush();
+        const parentPopOver = overflow.get('popOverView');
+        assert.equal(parentPopOver.get('isVisible'), true);
+        assert.equal(subButton.get('isActive'), true);
+        assert.equal(parentPopOver.hasSubView(), true);
+        const [sub] = optionViewsOf(subMenu);
+        assert.equal(sub.get('isFocused'), true);
+        parentPopOver.hide();
+        unmount(overflow);
     });
 });
 

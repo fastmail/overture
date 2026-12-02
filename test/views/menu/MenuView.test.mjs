@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
+    document,
     findViews,
     fire,
     flush,
@@ -179,6 +180,123 @@ describe('MenuView keyboard', () => {
                 .className.split(' ')
                 .includes('is-focused'),
         );
+        unmount(menu);
+    });
+
+    test('is a menu of menu items', () => {
+        const { menu } = makeMenu([button('One'), button('Two')]);
+        flush();
+        const [one] = optionViews(menu);
+        assert.equal(
+            one.get('parentView').get('layer').getAttribute('role'),
+            'menu',
+        );
+        assert.equal(one.get('layer').getAttribute('role'), 'none');
+        assert.equal(
+            one.get('childViews')[0].get('layer').getAttribute('role'),
+            'menuitem',
+        );
+        unmount(menu);
+    });
+
+    test('an item with a checked state is a menuitemcheckbox', () => {
+        const checked = button('Unread first', {
+            ariaAttributes: { checked: 'true' },
+        });
+        const { menu } = makeMenu([button('One'), checked]);
+        flush();
+        assert.equal(
+            checked.get('layer').getAttribute('role'),
+            'menuitemcheckbox',
+        );
+        assert.equal(checked.get('layer').getAttribute('aria-checked'), 'true');
+        checked.set('ariaAttributes', { checked: 'false' });
+        flush();
+        assert.equal(
+            checked.get('layer').getAttribute('role'),
+            'menuitemcheckbox',
+        );
+        unmount(menu);
+    });
+
+    test('an item loses its menu role when the menu goes', () => {
+        const archive = button('Archive');
+        const { menu } = makeMenu([archive]);
+        flush();
+        assert.equal(archive.get('layer').getAttribute('role'), 'menuitem');
+        unmount(menu);
+        assert.equal(archive.get('layer').hasAttribute('role'), false);
+        assert.equal(archive.get('ariaAttributes'), null);
+    });
+
+    test('a pressed toggle is a checked menuitemcheckbox while in the menu', () => {
+        const bold = button('Bold', { ariaAttributes: { pressed: 'true' } });
+        const { menu } = makeMenu([bold]);
+        flush();
+        const layer = bold.get('layer');
+        assert.equal(layer.getAttribute('role'), 'menuitemcheckbox');
+        assert.equal(layer.getAttribute('aria-checked'), 'true');
+        assert.equal(layer.hasAttribute('aria-pressed'), false);
+        unmount(menu);
+        assert.equal(layer.hasAttribute('role'), false);
+        assert.equal(layer.hasAttribute('aria-checked'), false);
+        assert.equal(layer.getAttribute('aria-pressed'), 'true');
+        assert.deepEqual(bold.get('ariaAttributes'), { pressed: 'true' });
+    });
+
+    test('an item with computed ariaAttributes keeps its menu role', () => {
+        const item = button('Computed', {
+            isOn: false,
+            ariaAttributes: function () {
+                return { pressed: String(this.get('isOn')) };
+            }.property('isOn'),
+        });
+        const { menu } = makeMenu([item]);
+        flush();
+        const layer = item.get('layer');
+        assert.equal(layer.getAttribute('role'), 'menuitemcheckbox');
+        assert.equal(layer.getAttribute('aria-checked'), 'false');
+        item.set('isOn', true);
+        flush();
+        assert.equal(layer.getAttribute('role'), 'menuitemcheckbox');
+        assert.equal(layer.getAttribute('aria-checked'), 'true');
+        assert.equal(layer.hasAttribute('aria-pressed'), false);
+        unmount(menu);
+        assert.equal(layer.getAttribute('aria-pressed'), 'true');
+    });
+
+    test('arrows move DOM focus to the option while focus is in the menu', () => {
+        const { menu } = makeMenu([button('One'), button('Two')]);
+        const [one, two] = optionViews(menu).map((view) =>
+            view.get('childViews')[0].get('layer'),
+        );
+        menu.scrollView.focus();
+        fire(menu, 'keydown', { key: 'ArrowDown' });
+        flush();
+        assert.ok(document.activeElement === one);
+        fire(menu, 'keydown', { key: 'ArrowDown' });
+        flush();
+        assert.ok(document.activeElement === two);
+        unmount(menu);
+    });
+
+    test('a highlight does not take focus from outside the menu', () => {
+        const { menu, controller } = makeMenu([button('One')]);
+        const outside = document.body;
+        outside.focus();
+        controller.focus(controller.get('options').first());
+        flush();
+        assert.ok(document.activeElement === outside);
+        unmount(menu);
+    });
+
+    test('Escape on an option is left for the menu to close', () => {
+        const { menu } = makeMenu([button('One')]);
+        const [one] = optionViews(menu);
+        const event = fire(one.get('childViews')[0], 'keydown', {
+            key: 'Escape',
+        });
+        assert.equal(event.propagationStopped, false);
         unmount(menu);
     });
 

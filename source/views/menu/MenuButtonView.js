@@ -1,11 +1,12 @@
 import { Class, isEqual } from '../../core/Core.js';
 import { getRawBoundingClientRect } from '../../dom/Element.js';
+import { queueFn } from '../../foundation/RunLoop.js';
 import { getViewFromNode } from '../activeViews.js';
 import { ButtonView } from '../controls/ButtonView.js';
 import { FileButtonView } from '../controls/FileButtonView.js';
 import { PopOverView } from '../panels/PopOverView.js';
 import { RootView } from '../RootView.js';
-import { POINTER_DOWN } from '../View.js';
+import { POINTER_DOWN, View } from '../View.js';
 import { MenuFilterView } from './MenuFilterView.js';
 import { MenuOptionView } from './MenuOptionView.js';
 
@@ -13,6 +14,10 @@ import { MenuOptionView } from './MenuOptionView.js';
 import '../../foundation/Decorators.js';
 
 /*global document */
+
+// The aria-haspopup value for what a menu button opens
+const popupTypeOf = (menuView) =>
+    menuView.isMenuView ? menuView.get('popupRole') : 'dialog';
 
 function getClientCoords(touch) {
     const clientX =
@@ -104,10 +109,11 @@ const MenuButtonView = Class({
         Type: String
         Default: 'menu'
 
-        What the button opens, for screen readers: 'menu', or 'dialog' if
-        the menuView is some other kind of view. It's corrected when the
-        button is activated, but set it if the menuView is created lazily, so
-        it's right before then.
+        What the button opens, for screen readers: the menuView's
+        <O.MenuView#popupRole>, or 'dialog' if it's some other kind of view.
+        It's taken from a menuView created with the button, and corrected
+        when the button is activated, but set it if the menuView is created
+        lazily, so it's right before then.
     */
     ariaHasPopup: 'menu',
 
@@ -165,6 +171,11 @@ const MenuButtonView = Class({
 
     didCreateLayer(layer) {
         MenuButtonView.parent.didCreateLayer.call(this, layer);
+        // Not this.get('menuView'), which would create a lazy one.
+        const menuView = this.menuView;
+        if (menuView instanceof View && !this.hasOwnProperty('ariaHasPopup')) {
+            this.set('ariaHasPopup', popupTypeOf(menuView));
+        }
         layer.setAttribute('aria-haspopup', this.get('ariaHasPopup'));
         layer.setAttribute('aria-expanded', 'false');
     },
@@ -197,7 +208,7 @@ const MenuButtonView = Class({
             const buttonView = this;
             const menuView = this.get('menuView');
             this.set('menuViewId', menuView.get('id'));
-            this.set('ariaHasPopup', menuView.isMenuView ? 'menu' : 'dialog');
+            this.set('ariaHasPopup', popupTypeOf(menuView));
             this.get('layer').setAttribute(
                 'aria-haspopup',
                 this.get('ariaHasPopup'),
@@ -273,6 +284,21 @@ const MenuButtonView = Class({
                 menuOptionView
                     .get('controller')
                     .addObserverForKey('focused', popOverView, 'hide');
+            }
+            // Opened from the keyboard, a menu starts on its first item. This
+            // runs after the menu has taken focus on entering the document.
+            if (
+                this.isKeyActivation &&
+                menuView.isMenuView &&
+                !menuView.get('showFilter') &&
+                popOverView.get('isVisible')
+            ) {
+                queueFn('after', () => {
+                    const controller = menuView.get('controller');
+                    if (!controller.get('focused')) {
+                        controller.focusNext();
+                    }
+                });
             }
         }
     },
