@@ -366,6 +366,31 @@ class Element extends Node {
         }
         return this.contains(other) ? 16 + 4 : 1;
     }
+    // Only comma-separated "tag", "[attr]" and "tag[attr]" selectors.
+    querySelectorAll(selectors) {
+        const matchers = selectors.split(',').map((selector) => {
+            const [, tag, attr] = /^\s*(\w*)(?:\[([\w-]+)\])?\s*$/.exec(
+                selector,
+            );
+            return (node) =>
+                (!tag || node.nodeName === tag.toUpperCase()) &&
+                (!attr || node.hasAttribute(attr));
+        });
+        const found = [];
+        const visit = (node) => {
+            for (const child of node.children) {
+                if (matchers.some((matches) => matches(child))) {
+                    found.push(child);
+                }
+                visit(child);
+            }
+        };
+        visit(this);
+        return found;
+    }
+    getClientRects() {
+        return this.isConnected ? [this.getBoundingClientRect()] : [];
+    }
     focus() {
         this.ownerDocument.activeElement = this;
     }

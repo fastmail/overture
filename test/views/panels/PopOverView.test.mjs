@@ -79,6 +79,40 @@ describe('PopOverView show and hide', () => {
         popOver.hide();
     });
 
+    test('a dialog takes focus, unless its content already has it', () => {
+        const { popOver, content, show } = setup();
+        show();
+        flush();
+        assert.ok(document.activeElement === content.get('layer'));
+        popOver.hide();
+
+        const input = document.createElement('input');
+        show();
+        content.get('layer').appendChild(input);
+        input.focus();
+        flush();
+        assert.ok(document.activeElement === input);
+        popOver.hide();
+    });
+
+    test('a dialog leaves focus in a text field, but not a checkbox', () => {
+        const { root, popOver, content, show } = setup();
+        const field = document.createElement('input');
+        root.get('layer').appendChild(field);
+        field.focus();
+        show();
+        flush();
+        assert.ok(document.activeElement === field);
+        popOver.hide();
+
+        field.type = 'checkbox';
+        field.focus();
+        show();
+        flush();
+        assert.ok(document.activeElement === content.get('layer'));
+        popOver.hide();
+    });
+
     test('hide removes it and its content and calls onHide', () => {
         const { root, popOver, content, show } = setup();
         const hidden = [];
@@ -273,6 +307,97 @@ describe('PopOverView dismissal', () => {
         show();
         popOver.fire('click', makeEvent('click'));
         assert.equal(rootSaw, false);
+        popOver.hide();
+    });
+
+    test('Tab and Shift-Tab cycle focus within it', () => {
+        const { popOver, content, show } = setup();
+        show();
+        const [first, middle, last] = [0, 1, 2].map(() => {
+            const button = document.createElement('button');
+            button.tabIndex = 0;
+            content.get('layer').appendChild(button);
+            return button;
+        });
+        const press = (key, shiftKey = false) => {
+            const event = makeEvent('keydown', { key, shiftKey });
+            popOver.fire('keydown', event);
+            return event;
+        };
+        last.focus();
+        assert.equal(press('Tab').defaultPrevented, true);
+        assert.ok(document.activeElement === first);
+        assert.equal(press('Tab', true).defaultPrevented, true);
+        assert.ok(document.activeElement === last);
+        middle.focus();
+        assert.equal(press('Tab').defaultPrevented, false);
+        assert.equal(press('Tab', true).defaultPrevented, false);
+        popOver.hide();
+    });
+
+    test('hiding returns focus to where it was when shown', () => {
+        const { popOver, content, show, anchor } = setup();
+        const opener = anchor.get('layer');
+        opener.focus();
+        show();
+        const button = document.createElement('button');
+        content.get('layer').appendChild(button);
+        button.focus();
+        popOver.hide();
+        assert.ok(document.activeElement === opener);
+
+        // Unless focus has moved elsewhere on purpose
+        const elsewhere = document.createElement('input');
+        document.body.appendChild(elsewhere);
+        opener.focus();
+        show();
+        elsewhere.focus();
+        popOver.hide();
+        assert.ok(document.activeElement === elsewhere);
+        elsewhere.remove();
+    });
+
+    test('replacing a pop over returns focus to the first opener', () => {
+        const { popOver, anchor, show } = setup();
+        const opener = anchor.get('layer');
+        opener.focus();
+        show();
+        flush();
+        show();
+        flush();
+        assert.ok(document.activeElement !== opener);
+        popOver.hide();
+        assert.ok(document.activeElement === opener);
+    });
+
+    test('restoreFocus returns focus instead, from the first opener', () => {
+        const { popOver, anchor, show } = setup();
+        const opener = anchor.get('layer');
+        const calls = [];
+        opener.focus();
+        show({ restoreFocus: (...args) => calls.push(['first', ...args]) });
+        flush();
+        show({ restoreFocus: (...args) => calls.push(['second', ...args]) });
+        flush();
+        assert.deepEqual(calls, []);
+        popOver.hide();
+        assert.equal(calls.length, 1);
+        assert.equal(calls[0][0], 'first');
+        assert.ok(calls[0][1] === opener);
+        assert.equal(calls[0][2], true);
+        assert.ok(document.activeElement !== opener);
+    });
+
+    test('Tab is left alone when events outside are allowed', () => {
+        const { popOver, content, show } = setup();
+        show({ allowEventsOutside: true });
+        const button = document.createElement('button');
+        button.tabIndex = 0;
+        content.get('layer').appendChild(button);
+        button.focus();
+        const event = makeEvent('keydown', { key: 'Tab' });
+        popOver.fire('keydown', event);
+        assert.equal(event.defaultPrevented, false);
         popOver.hide();
     });
 

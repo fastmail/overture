@@ -7,6 +7,7 @@ import {
     flushAllQueues,
     invokeInNextEventLoop,
 } from '../../foundation/RunLoop.js';
+import { PopOverView } from '../panels/PopOverView.js';
 import { POINTER_DOWN, POINTER_UP } from '../View.js';
 import { AbstractControlView } from './AbstractControlView.js';
 import { Activatable } from './Activatable.js';
@@ -430,7 +431,13 @@ const ButtonView = Class({
             event.stopPropagation();
             this.activate(event);
         }
-        if (key === 'Escape') {
+        // In a menu or pop over, Escape must reach it so it closes.
+        if (
+            key === 'Escape' &&
+            !this.getParentWhere(
+                (view) => view.isMenuView || view instanceof PopOverView,
+            )
+        ) {
             this.blur();
             event.stopPropagation();
         }

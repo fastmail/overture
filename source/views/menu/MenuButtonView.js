@@ -1,6 +1,5 @@
 import { Class, isEqual } from '../../core/Core.js';
 import { getRawBoundingClientRect } from '../../dom/Element.js';
-import { queueFn } from '../../foundation/RunLoop.js';
 import { getViewFromNode } from '../activeViews.js';
 import { ButtonView } from '../controls/ButtonView.js';
 import { FileButtonView } from '../controls/FileButtonView.js';
@@ -196,7 +195,6 @@ const MenuButtonView = Class({
                 !!event && !!event.type && event.type.startsWith('key');
             this.set('isActive', true);
             const buttonView = this;
-            const wasFocused = document.activeElement;
             const menuView = this.get('menuView');
             this.set('menuViewId', menuView.get('id'));
             this.set('ariaHasPopup', menuView.isMenuView ? 'menu' : 'dialog');
@@ -214,18 +212,6 @@ const MenuButtonView = Class({
                     ariaLabelledBy: this.get('id'),
                     onHide() {
                         buttonView.set('isActive', false);
-                        if (wasFocused) {
-                            queueFn('after', () => {
-                                if (
-                                    wasFocused.isConnected &&
-                                    document.activeElement === document.body
-                                ) {
-                                    wasFocused.focus({
-                                        preventScroll: true,
-                                    });
-                                }
-                            });
-                        }
                         if (menuOptionView) {
                             menuOptionView
                                 .get('controller')

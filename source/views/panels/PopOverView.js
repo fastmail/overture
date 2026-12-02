@@ -5,13 +5,17 @@ import {
     getRawBoundingClientRect,
     setStyle,
 } from '../../dom/Element.js';
+import { CONTROL_SELECTOR, isTabbable, isTextField } from '../../dom/focus.js';
+import { queueFn } from '../../foundation/RunLoop.js';
 import { RootView } from '../RootView.js';
 import { POINTER_DOWN, POINTER_UP, View } from '../View.js';
 import { ViewEventsController } from '../ViewEventsController.js';
 import { ModalEventHandler } from './ModalEventHandler.js';
 
-/* { on } from */
+/* { property, on } from */
 import '../../foundation/Decorators.js';
+
+/*global document */
 
 // atNode may be a Range (e.g. the editor selection), which has no isConnected.
 const isAlignTargetInDocument = ({ alignWithView, atNode }) =>
@@ -28,6 +32,9 @@ const PopOverView = Class({
         this.isVisible = false;
         this.options = {};
         this._alignWithView = null;
+        this._returnFocusTo = null;
+        this._restoreFocusWith = null;
+        this._isReplacing = false;
         this._inResize = false;
         PopOverView.parent.init.apply(this, arguments);
     },
@@ -365,6 +372,11 @@ const PopOverView = Class({
           returning true or false
           (incidental note: this would be nicer if options was an O.Object)
         - onHide: fn
+        - restoreFocus: fn(returnFocusTo, hadFocus) -> returns focus on hide,
+          in place of <O.PopOverView#restoreFocus>'s default, e.g. to find
+          the element again if it's been redrawn. Like the element focus
+          returns to, it's the one given when the first of a run of
+          replacing pop overs was shown.
     */
     show(options) {
         const alignWithView = options.alignWithView;
@@ -372,7 +384,23 @@ const PopOverView = Class({
             return this.get('subPopOverView').show(options);
         }
 
+        // Replacing another pop over, focus should return to wherever it was
+        // before that one opened, not move there in between. One that allowed
+        // events outside never took focus, so has nowhere to return it.
+        const isVisible = this.get('isVisible');
+        const inheritsFocus =
+            isVisible && !this.get('options').allowEventsOutside;
+        const hadFocus =
+            isVisible && this.get('layer').contains(document.activeElement);
+        const returnFocusTo = inheritsFocus
+            ? this._returnFocusTo
+            : document.activeElement;
+        const restoreFocusWith = inheritsFocus
+            ? this._restoreFocusWith
+            : options.restoreFocus || null;
+        this._isReplacing = true;
         this.hide();
+        this._isReplacing = false;
         // Check before inserting: on first render, redrawLayer runs before
         // we're visible, so its hide() can't undo the rest of show(). Callers
         // may have set up state that they expect onHide to undo.
@@ -380,7 +408,16 @@ const PopOverView = Class({
             if (options.onHide) {
                 options.onHide(options, this);
             }
+            if (inheritsFocus) {
+                this._returnFocusTo = returnFocusTo;
+                this._restoreFocusWith = restoreFocusWith;
+                this.restoreFocus(hadFocus);
+            }
             return this;
+        }
+        if (!options.allowEventsOutside) {
+            this._returnFocusTo = returnFocusTo;
+            this._restoreFocusWith = restoreFocusWith;
         }
         this.set('options', options);
         alignWithView.getParent(RootView).insertView(this);
@@ -396,6 +433,9 @@ const PopOverView = Class({
             ViewEventsController.addEventTarget(eventHandler, 10);
         }
         this.set('isVisible', true);
+        if (this.get('isDialog')) {
+            queueFn('after', this.takeFocus, this);
+        }
 
         return this;
     },
@@ -448,6 +488,7 @@ const PopOverView = Class({
                 'alignWithViewDidChangeInDocument',
             );
             this._alignWithView = null;
+            const hadFocus = this.get('layer').contains(document.activeElement);
             this.set('isVisible', false)
                 .detach()
                 .removeView(this.get('childViews')[0]);
@@ -456,6 +497,12 @@ const PopOverView = Class({
             this.set('options', null);
             if ((onHide = options.onHide)) {
                 onHide(options, this);
+            }
+            if (this._isReplacing) {
+                this._returnFocusTo = null;
+                this._restoreFocusWith = null;
+            } else {
+                this.restoreFocus(hadFocus);
             }
         }
         return this;
@@ -471,6 +518,8 @@ const PopOverView = Class({
     subPopOverView: function () {
         return new PopOverView({ parentPopOverView: this });
     }.property(),
+
+    // ---
 
     eventHandler: function () {
         return new ModalEventHandler({ view: this });
@@ -524,6 +573,76 @@ const PopOverView = Class({
         'tap',
         'contextmenu',
     ),
+
+    // ---
+
+    // Move focus into the pop over's content, if not there already.
+    takeFocus() {
+        const activeElement = document.activeElement;
+        const content = this.get('childViews')[0];
+        if (
+            this.get('isVisible') &&
+            content &&
+            !this.get('layer').contains(activeElement) &&
+            !(activeElement && isTextField(activeElement))
+        ) {
+            // The content's layer rather than our own, so the content still
+            // receives key events.
+            const layer = content.get('layer');
+            if (!layer.hasAttribute('tabindex')) {
+                layer.tabIndex = -1;
+            }
+            layer.focus({ preventScroll: true });
+        }
+    },
+
+    // Returns focus when the modal pop over closes to wherever it was when it
+    // opened, unless focus has since moved elsewhere on purpose.
+    restoreFocus(hadFocus) {
+        const returnFocusTo = this._returnFocusTo;
+        const restoreFocusWith = this._restoreFocusWith;
+        this._returnFocusTo = null;
+        this._restoreFocusWith = null;
+        if (restoreFocusWith) {
+            restoreFocusWith(returnFocusTo, hadFocus);
+        } else if (
+            returnFocusTo?.isConnected &&
+            (hadFocus || document.activeElement === document.body)
+        ) {
+            returnFocusTo.focus({ preventScroll: true });
+        }
+    },
+
+    // Keep Tab within a modal pop over (a dialog or menu): clicking outside
+    // would close it, so focus shouldn't leave either.
+    containFocus: function (event) {
+        const key = lookupKey(event);
+        if (
+            (key !== 'Tab' && key !== 'Shift-Tab') ||
+            this.get('options')?.allowEventsOutside
+        ) {
+            return;
+        }
+        const focusable = Array.from(
+            this.get('layer').querySelectorAll(
+                CONTROL_SELECTOR + ', [tabindex]',
+            ),
+        ).filter(isTabbable);
+        const index = focusable.indexOf(document.activeElement);
+        const last = focusable.length - 1;
+        const next =
+            key === 'Shift-Tab'
+                ? index <= 0
+                    ? focusable[last]
+                    : null
+                : index === -1 || index === last
+                  ? focusable[0]
+                  : null;
+        if (next || !focusable.length) {
+            event.preventDefault();
+            next?.focus();
+        }
+    }.on('keydown'),
 });
 
 export { PopOverView };

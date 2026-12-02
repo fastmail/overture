@@ -15,4 +15,5 @@ export {
     cssStringFromKeyValue,
     getRawBoundingClientRect,
 } from './Element.js';
+export { CONTROL_SELECTOR, isDrawn, isTabbable, isTextField } from './focus.js';
 export { create as createStylesheet } from './Stylesheet.js';
