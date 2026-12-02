@@ -2,6 +2,8 @@ import { escapeRegExp } from '../core/String.js';
 
 // ---
 
+/*global document */
+
 /**
     Module: Localisation
 
@@ -102,6 +104,9 @@ const setLocale = (localeCode) => {
     if (locales[localeCode]) {
         active = locales[localeCode];
         activeLocaleCode = localeCode;
+        if (typeof document !== 'undefined') {
+            document.documentElement.lang = localeCode;
+        }
         if (typeof Intl !== 'undefined') {
             compare = new Intl.Collator(localeCode, {
                 sensitivity: 'base',
