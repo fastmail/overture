@@ -145,6 +145,29 @@ describe('AutoCompleteOptionView focus and selection', () => {
         unmount(view);
     });
 
+    test('the focused option is selected and the active descendant', () => {
+        const { view, options, controller } = setUp([
+            makeSuggestion('a'),
+            makeSuggestion('b'),
+        ]);
+        const [a, b] = options;
+        const activeOptionId = () =>
+            controller.get('context').controller.get('activeOptionId');
+        flush();
+        assert.equal(view.get('layer').getAttribute('role'), 'listbox');
+        assert.equal(a.get('layer').getAttribute('role'), 'option');
+        assert.equal(a.get('layer').getAttribute('aria-selected'), 'false');
+        fire(b, 'pointermove');
+        flush();
+        assert.equal(b.get('layer').getAttribute('aria-selected'), 'true');
+        assert.equal(activeOptionId(), b.get('id'));
+        fire(b, 'pointerleave');
+        assert.equal(activeOptionId(), null);
+        b.set('isFocused', true);
+        unmount(view);
+        assert.equal(activeOptionId(), null);
+    });
+
     test('a click selects the suggestion', () => {
         const { view, options, selected } = setUp([makeSuggestion('a')]);
         const event = fire(options[0], 'click');

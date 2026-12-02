@@ -48,6 +48,8 @@ describe('AutoCompleteView', () => {
         const layer = view.get('layer');
         const sourceName = find(layer, byClass('v-AutoComplete-sourceName'));
         assert.equal(sourceName.textContent, 'Contacts');
+        // The listbox's group carries the name for screen readers
+        assert.equal(sourceName.getAttribute('aria-hidden'), 'true');
         assert.deepEqual(optionLabels(view), ['Ada', 'Bo']);
         // The middle section scrolls; top and bottom stay put
         const [scrollView] = findViews(view, ScrollView);
@@ -83,6 +85,8 @@ describe('AutoCompleteView', () => {
         const view = mount(new AutoCompleteView({ controller }));
         const [clear] = findViews(view, ButtonView);
         assert.equal(clear.get('label'), 'Clear all');
+        // Hidden from screen readers with its row, so not focusable either
+        assert.equal(clear.get('layer').tabIndex, -1);
         clear.activate();
         assert.equal(recent.get('cleared'), 1);
         unmount(view);

@@ -61,6 +61,7 @@ const AutoCompleteController = Class({
         AutoCompleteController.parent.init.apply(this, arguments);
         this.inputView = null;
         this.isVisible = false;
+        this.activeOptionId = null;
         this._shownOptions = null;
         this.context = null;
         this.suggestions = { top: null, middle: null, bottom: null };
@@ -210,6 +211,26 @@ const AutoCompleteController = Class({
             popOver.hide();
         }
     }.observes('isVisible'),
+
+    // The input is a combobox controlling the suggestions listbox; DOM focus
+    // stays in the input, so the focused suggestion is its active descendant.
+    redrawInputAria: function () {
+        const inputView = this.get('inputView');
+        if (!inputView) {
+            return;
+        }
+        const isVisible = this.get('isVisible');
+        inputView.set('inputAttributes', {
+            ...inputView.get('inputAttributes'),
+            'role': 'combobox',
+            'aria-autocomplete': 'list',
+            'aria-expanded': isVisible ? 'true' : 'false',
+            'aria-controls': isVisible ? this.get('view').get('id') : null,
+            'aria-activedescendant': isVisible
+                ? this.get('activeOptionId')
+                : null,
+        });
+    }.observes('inputView', 'isVisible', 'activeOptionId'),
 
     // When input focused:
     attach(inputView) {

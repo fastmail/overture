@@ -27,6 +27,13 @@ const AutoCompleteOptionView = Class({
         );
     }.property('isFocused'),
 
+    ariaAttributes: function () {
+        return {
+            role: 'option',
+            selected: this.get('isFocused') ? 'true' : 'false',
+        };
+    }.property('isFocused'),
+
     layout: function () {
         const listView = this.get('parentView');
         return {
@@ -105,7 +112,18 @@ const AutoCompleteOptionView = Class({
             layer.removeEventListener('pointerleave', this, false);
             layer.removeEventListener(POINTER_MOVE, this, false);
         }
+        this.updateActiveOption();
     }.observes('isInDocument'),
+
+    updateActiveOption() {
+        const controller = this.get('controller').controller;
+        const id = this.get('id');
+        if (this.get('isFocused') && this.get('isInDocument')) {
+            controller.set('activeOptionId', id);
+        } else if (controller.get('activeOptionId') === id) {
+            controller.set('activeOptionId', null);
+        }
+    },
 
     takeFocus: function () {
         this._focusFromPointer = true;
@@ -134,6 +152,7 @@ const AutoCompleteOptionView = Class({
         if (this.get('isFocused') && !this._focusFromPointer) {
             this.scrollIntoView();
         }
+        this.updateActiveOption();
     }.observes('isFocused'),
 
     scrollIntoView: function () {

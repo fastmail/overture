@@ -38,10 +38,11 @@ export const makeSource = (name, extra = {}) =>
 export const makeController = (suggestions = {}) => {
     const selected = [];
     const context = {
-        controller: {
+        controller: new Obj({
+            activeOptionId: null,
             select: (suggestion, isClick) =>
                 selected.push([suggestion, isClick]),
-        },
+        }),
     };
     const controller = new Obj({
         context,

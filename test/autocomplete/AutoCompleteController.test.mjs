@@ -95,7 +95,7 @@ const setup = (mixin = {}) => {
     const submitted = [];
     const controller = new AutoCompleteController({
         popOver,
-        view: { isAutoCompleteView: true },
+        view: new Obj({ id: 'suggestions', isAutoCompleteView: true }),
         sources: [new WordSource({ words: ['apple', 'apricot', 'avocado'] })],
         submit() {
             submitted.push(this.get('inputView').get('value'));
@@ -307,6 +307,22 @@ describe('AutoCompleteController', () => {
             type(input, 'ap');
             assert.equal(press('x').defaultPrevented, false);
         });
+    });
+
+    test('exposes the input as a combobox controlling the suggestions', () => {
+        const { controller, input, press } = setup();
+        const aria = () => input.get('inputAttributes');
+        assert.equal(aria().role, 'combobox');
+        assert.equal(aria()['aria-expanded'], 'false');
+        assert.equal(aria()['aria-controls'], null);
+        type(input, 'ap');
+        assert.equal(aria()['aria-expanded'], 'true');
+        assert.equal(aria()['aria-controls'], 'suggestions');
+        controller.set('activeOptionId', 'option-1');
+        assert.equal(aria()['aria-activedescendant'], 'option-1');
+        press('Escape', {}, 'keyup');
+        assert.equal(aria()['aria-expanded'], 'false');
+        assert.equal(aria()['aria-activedescendant'], null);
     });
 
     test('a suggestion can refuse to be applied', () => {

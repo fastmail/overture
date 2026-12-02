@@ -39,25 +39,37 @@ const AutocompleteSourceView = Class({
             ? ProgressiveAutocompleteOptionView
             : AutoCompleteOptionView;
         return [
+            // A listbox may only contain options and groups, and the group
+            // below is already named, so this row is hidden from screen
+            // readers. Focus stays in the input, so its button is for the
+            // mouse only anyway.
             name
-                ? el('div.v-AutoComplete-sourceName.u-flex.u-items-center', [
-                      el('span.u-trim.u-color-unimportant', [name]),
-                      source.isClearable(context)
-                          ? [
-                                el('span.u-flex-1'),
-                                new ButtonView({
-                                    type: 'v-Button--sizeS v-Button--subtle',
-                                    label: loc('Clear all'),
-                                    target: source,
-                                    method: 'clear',
-                                }),
-                            ]
-                          : null,
-                  ])
+                ? el(
+                      'div.v-AutoComplete-sourceName.u-flex.u-items-center',
+                      { 'aria-hidden': 'true' },
+                      [
+                          el('span.u-trim.u-color-unimportant', [name]),
+                          source.isClearable(context)
+                              ? [
+                                    el('span.u-flex-1'),
+                                    new ButtonView({
+                                        type: 'v-Button--sizeS v-Button--subtle',
+                                        label: loc('Clear all'),
+                                        tabIndex: -1,
+                                        target: source,
+                                        method: 'clear',
+                                    }),
+                                ]
+                              : null,
+                      ],
+                  )
                 : null,
             new SuggestionListView({
                 controller: context,
                 className: 'v-AutoComplete-suggestions',
+                ariaAttributes: name
+                    ? { role: 'group', label: name }
+                    : { role: 'presentation' },
                 focused,
                 itemHeight: source.get('itemHeight'),
                 ItemView: SuggestionOptionView,
@@ -73,6 +85,10 @@ const AutoCompleteView = Class({
     Extends: View,
 
     className: 'v-AutoComplete',
+
+    ariaAttributes: {
+        role: 'listbox',
+    },
 
     layout: bind(null, 'controller*inputView.pxWidth', (pxWidth) => {
         return {
