@@ -514,6 +514,7 @@ const RichTextView = Class({
                     tabIndex: -1,
                     type: iconOnlyButtonType,
                     icon: this.getIcon('bold'),
+                    isToggle: true,
                     isActive: bind(this, 'isBold'),
                     label: loc('Bold'),
                     tooltip: loc('Bold') + '\n' + formatKeyForPlatform('Cmd-b'),
@@ -530,6 +531,7 @@ const RichTextView = Class({
                     tabIndex: -1,
                     type: iconOnlyButtonType,
                     icon: this.getIcon('italic'),
+                    isToggle: true,
                     isActive: bind(this, 'isItalic'),
                     label: loc('Italic'),
                     tooltip:
@@ -547,6 +549,7 @@ const RichTextView = Class({
                     tabIndex: -1,
                     type: iconOnlyButtonType,
                     icon: this.getIcon('underline'),
+                    isToggle: true,
                     isActive: bind(this, 'isUnderlined'),
                     label: loc('Underline'),
                     tooltip:
@@ -564,6 +567,7 @@ const RichTextView = Class({
                     tabIndex: -1,
                     type: iconOnlyButtonType,
                     icon: this.getIcon('strikethrough'),
+                    isToggle: true,
                     isActive: bind(this, 'isStriked'),
                     label: loc('Strikethrough'),
                     tooltip:
@@ -635,6 +639,7 @@ const RichTextView = Class({
                     tabIndex: -1,
                     type: iconOnlyButtonType,
                     icon: this.getIcon('code'),
+                    isToggle: true,
                     isActive: bind(this, 'isCode'),
                     label: loc('Preformatted text'),
                     tooltip:
@@ -674,6 +679,7 @@ const RichTextView = Class({
                     tabIndex: -1,
                     type: iconOnlyButtonType,
                     icon: this.getIcon('left'),
+                    isToggle: true,
                     isActive: bind(this, 'alignment', isEqualToValue('left')),
                     label: loc('Left'),
                     tooltip: loc('Left'),
@@ -686,6 +692,7 @@ const RichTextView = Class({
                     tabIndex: -1,
                     type: iconOnlyButtonType,
                     icon: this.getIcon('centre'),
+                    isToggle: true,
                     isActive: bind(this, 'alignment', isEqualToValue('center')),
                     label: loc('Center'),
                     tooltip: loc('Center'),
@@ -698,6 +705,7 @@ const RichTextView = Class({
                     tabIndex: -1,
                     type: iconOnlyButtonType,
                     icon: this.getIcon('right'),
+                    isToggle: true,
                     isActive: bind(this, 'alignment', isEqualToValue('right')),
                     label: loc('Right'),
                     tooltip: loc('Right'),
@@ -710,6 +718,7 @@ const RichTextView = Class({
                     tabIndex: -1,
                     type: iconOnlyButtonType,
                     icon: this.getIcon('justify'),
+                    isToggle: true,
                     isActive: bind(
                         this,
                         'alignment',
@@ -726,6 +735,7 @@ const RichTextView = Class({
                     tabIndex: -1,
                     type: iconOnlyButtonType,
                     icon: this.getIcon('ltr'),
+                    isToggle: true,
                     isActive: bind(this, 'direction', isEqualToValue('ltr')),
                     label: loc('Text direction: left to right'),
                     tooltip: loc('Text direction: left to right'),
@@ -738,6 +748,7 @@ const RichTextView = Class({
                     tabIndex: -1,
                     type: iconOnlyButtonType,
                     icon: this.getIcon('rtl'),
+                    isToggle: true,
                     isActive: bind(this, 'direction', isEqualToValue('rtl')),
                     label: loc('Text direction: right to left'),
                     tooltip: loc('Text direction: right to left'),
@@ -774,6 +785,7 @@ const RichTextView = Class({
                     tabIndex: -1,
                     type: iconOnlyButtonType,
                     icon: this.getIcon('ul'),
+                    isToggle: true,
                     isActive: bind(this, 'isUnorderedList'),
                     label: loc('Unordered list'),
                     tooltip:
@@ -793,6 +805,7 @@ const RichTextView = Class({
                     tabIndex: -1,
                     type: iconOnlyButtonType,
                     icon: this.getIcon('ol'),
+                    isToggle: true,
                     isActive: bind(this, 'isOrderedList'),
                     label: loc('Ordered list'),
                     tooltip:
