@@ -49,6 +49,12 @@ const SplitDividerView = Class({
     */
     className: 'v-SplitDivider',
 
+    // It's only dragged with a pointer, so hide it, and any tooltip it draws,
+    // from screen readers.
+    ariaAttributes: {
+        hidden: 'true',
+    },
+
     /**
         Property: O.SplitDividerView#thickness
         Type: Number
