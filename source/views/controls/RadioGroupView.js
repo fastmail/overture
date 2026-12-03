@@ -123,6 +123,14 @@ const RadioGroupView = Class({
             description = this.drawDescription(description, option);
         }
 
+        // The option is a <label> wrapping the description too. drawControl()
+        // may return more than the input, so take the input it recorded.
+        this.linkLabel(
+            this._domControls[this._domControls.length - 1],
+            label,
+            description,
+        );
+
         return el(
             `label.${baseClassName}-option`,
             {
