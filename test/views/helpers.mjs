@@ -493,6 +493,15 @@ globalThis.Text = Text;
 globalThis.DocumentFragment = DocumentFragment;
 globalThis.SVGAnimatedString = class SVGAnimatedString {};
 globalThis.Range = class Range {};
+// A stub that never fires: no test relies on a view noticing DOM changes
+// made behind its back.
+globalThis.MutationObserver = class MutationObserver {
+    observe() {}
+    disconnect() {}
+    takeRecords() {
+        return [];
+    }
+};
 globalThis.getComputedStyle = win.getComputedStyle.bind(win);
 globalThis.requestAnimationFrame = win.requestAnimationFrame.bind(win);
 globalThis.cancelAnimationFrame = (id) => clearTimeout(id);

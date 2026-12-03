@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { byTag, find, fire, mount, unmount } from './helpers.mjs';
+import { byTag, find, fire, flush, mount, unmount } from './helpers.mjs';
 
 const { FileButtonView } =
     await import('../../../source/views/controls/FileButtonView.js');
@@ -46,6 +46,16 @@ describe('FileButtonView rendering', () => {
         assert.ok(names.includes('v-FileButton'));
         view.set('isDisabled', true);
         assert.ok(view.get('className').split(' ').includes('is-disabled'));
+    });
+
+    test('tabIndex and disabled apply to the button, not the input', () => {
+        const view = mount(new FileButtonView({ tabIndex: -1 }));
+        const layer = view.get('layer');
+        view.set('tabIndex', 0).set('isDisabled', true);
+        flush();
+        assert.equal(layer.tabIndex, 0);
+        assert.equal(layer.disabled, true);
+        unmount(view);
     });
 });
 

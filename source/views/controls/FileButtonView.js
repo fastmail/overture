@@ -91,8 +91,10 @@ const FileButtonView = Class({
 
     type: 'v-Button',
 
+    // The button stays the control, so focus, tabIndex and disabled apply to
+    // it; the hidden input only opens the file chooser.
     drawControl() {
-        return (this._domControl = el('input', {
+        return (this._domInput = el('input', {
             className: this.get('baseClassName') + '-input',
             type: 'file',
             accept: this.get('acceptOnlyTypes') || undefined,
@@ -118,11 +120,15 @@ const FileButtonView = Class({
     /**
         Method: O.FileButtonView#activate
 
-        Opens the OS file chooser dialog.
+        Opens the OS file chooser dialog, unless the button is disabled or
+        waiting.
     */
     activate() {
+        if (this.get('isDisabled') || this.get('isWaiting')) {
+            return;
+        }
         this._setIgnoreUntil();
-        this._domControl.click();
+        this._domInput.click();
         // On Edge, .click() blocks until the user closes the file picker. This
         // negates the previous _setIgnoreUntil() call, and so we need another.
         // https://developer.microsoft.com/en-us/microsoft-edge/platform/issues/20217742/
@@ -140,7 +146,7 @@ const FileButtonView = Class({
         `files` property on the event object.
     */
     _fileWasChosen: function (event) {
-        const input = this._domControl;
+        const input = this._domInput;
         const inputFiles = Array.from(input.files);
         const _notify = (files) => {
             if (event.target === input && files.length) {

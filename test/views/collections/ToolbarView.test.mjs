@@ -1,7 +1,13 @@
+import {
+    document,
+    flush,
+    installKbShortcuts,
+    makeEvent,
+    makeRoot,
+} from '../helpers.mjs';
+
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-
-import { flush, installKbShortcuts, makeRoot } from '../helpers.mjs';
 
 const kbShortcuts = await installKbShortcuts();
 
@@ -280,5 +286,133 @@ describe('ToolbarView overflow menu shortcuts', () => {
         for (const list of kbShortcuts.registered.values()) {
             assert.ok(list.every(([object]) => object !== overflow));
         }
+    });
+});
+
+describe('ToolbarView focusWithArrowKeys', () => {
+    const fire = (view, type, props) => {
+        const event = makeEvent(type, props);
+        view.fire(type, event);
+        return event;
+    };
+    const setUp = () => {
+        const toolbar = makeToolbar();
+        toolbar.registerConfig('standard', {
+            left: ['a', '-', 'b', 'c'],
+            right: [],
+        });
+        makeRoot(View).insertView(toolbar);
+        flush();
+        const layers = ['a', 'b', 'c'].map((name) =>
+            toolbar.getView(name).get('layer'),
+        );
+        const press = (key, target = document.activeElement) =>
+            fire(toolbar, 'keydown', { key, target });
+        return { toolbar, layers, press };
+    };
+    const tabStops = (layers) =>
+        layers.filter((layer) => layer.tabIndex === 0).length;
+
+    test('is a toolbar with a single tab stop on its first control', () => {
+        const { toolbar, layers } = setUp();
+        assert.equal(toolbar.get('layer').getAttribute('role'), 'toolbar');
+        assert.deepEqual(
+            layers.map((layer) => layer.tabIndex),
+            [0, -1, -1],
+        );
+    });
+
+    test('arrow keys move focus and the tab stop, wrapping', () => {
+        const { layers, press } = setUp();
+        layers[0].focus();
+        const event = press('ArrowRight');
+        assert.equal(document.activeElement, layers[1]);
+        assert.equal(layers[1].tabIndex, 0);
+        assert.equal(tabStops(layers), 1);
+        assert.equal(event.defaultPrevented, true);
+        assert.equal(event.propagationStopped, true);
+        press('ArrowRight');
+        press('ArrowRight');
+        assert.equal(document.activeElement, layers[0]);
+        press('ArrowLeft');
+        assert.equal(document.activeElement, layers[2]);
+    });
+
+    test('Home and End go to the first and last controls', () => {
+        const { layers, press } = setUp();
+        layers[1].focus();
+        press('End');
+        assert.equal(document.activeElement, layers[2]);
+        press('Home');
+        assert.equal(document.activeElement, layers[0]);
+        assert.equal(tabStops(layers), 1);
+    });
+
+    test('a text field keeps the arrow keys', () => {
+        const toolbar = makeToolbar();
+        toolbar.registerViews({
+            field: new View({
+                layerTag: 'input',
+                name: 'field',
+                didCreateLayer(layer) {
+                    layer.type = 'text';
+                },
+            }),
+        });
+        toolbar.registerConfig('standard', {
+            left: ['a', 'field', 'b'],
+            right: [],
+        });
+        makeRoot(View).insertView(toolbar);
+        flush();
+        const field = toolbar.getView('field').get('layer');
+        field.focus();
+        const event = fire(toolbar, 'keydown', {
+            key: 'ArrowLeft',
+            target: field,
+        });
+        assert.equal(document.activeElement, field);
+        assert.equal(event.defaultPrevented, false);
+    });
+
+    test('a textarea is one of its controls, and keeps the arrow keys', () => {
+        const toolbar = makeToolbar();
+        toolbar.registerViews({
+            notes: new View({ layerTag: 'textarea', name: 'notes' }),
+        });
+        toolbar.registerConfig('standard', {
+            left: ['a', 'notes'],
+            right: [],
+        });
+        makeRoot(View).insertView(toolbar);
+        flush();
+        const notes = toolbar.getView('notes').get('layer');
+        assert.ok(toolbar.getControls().includes(notes));
+        assert.equal(notes.tabIndex, -1);
+        notes.focus();
+        const event = fire(toolbar, 'keydown', {
+            key: 'ArrowLeft',
+            target: notes,
+        });
+        assert.equal(document.activeElement, notes);
+        assert.equal(event.defaultPrevented, false);
+    });
+
+    test('other keys and other toolbars are left alone', () => {
+        const { layers, press } = setUp();
+        layers[0].focus();
+        const event = press('ArrowDown');
+        assert.equal(document.activeElement, layers[0]);
+        assert.equal(event.defaultPrevented, false);
+
+        const plain = makeToolbar({ focusWithArrowKeys: false });
+        plain.registerConfig('standard', { left: ['a', 'b'], right: [] });
+        makeRoot(View).insertView(plain);
+        flush();
+        assert.equal(plain.get('layer').getAttribute('role'), null);
+        const aLayer = plain.getView('a').get('layer');
+        aLayer.focus();
+        fire(plain, 'keydown', { key: 'ArrowRight', target: aLayer });
+        assert.equal(document.activeElement, aLayer);
     });
 });
