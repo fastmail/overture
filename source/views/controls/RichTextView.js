@@ -236,7 +236,18 @@ const RichTextView = Class({
     willEnterDocument() {
         this.set('path', '');
         RichTextView.parent.willEnterDocument.call(this);
-        this.get('layer').appendChild(this._editingLayer);
+        const layer = this.get('layer');
+        // A toolbar at the top goes after the editor in the DOM, so Tab goes
+        // from the field before straight to the text, then to the toolbar;
+        // style it to show at the top (e.g. with flex order).
+        if (this.get('showToolbar') === TOOLBAR_AT_TOP) {
+            layer.insertBefore(
+                this._editingLayer,
+                this.get('toolbarView').get('layer'),
+            );
+        } else {
+            layer.appendChild(this._editingLayer);
+        }
         return this;
     },
 
