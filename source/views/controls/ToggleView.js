@@ -71,24 +71,15 @@ const ToggleView = Class({
 
         Overrides default in <O.AbstractInputView#drawControl>.
     */
-    drawControl(label) {
-        const control = el('input', {
+    drawControl() {
+        return (this._domControl = el('input', {
             type: 'checkbox',
             id: this.get('id') + '-input',
             className: this.get('baseClassName') + '-input',
             checked: this.get('value'),
             disabled: this.get('isDisabled'),
             name: this.get('name'),
-        });
-        // The layer is a <label> wrapping the description too, so name the
-        // control from the label text alone and link the description.
-        if (label && label.nodeType === 1) {
-            if (!label.id) {
-                label.id = this.get('id') + '-label';
-            }
-            control.setAttribute('aria-labelledby', label.id);
-        }
-        return (this._domControl = control);
+        }));
     },
 
     /**
@@ -113,13 +104,15 @@ const ToggleView = Class({
             label = this.drawLabel(label);
         }
 
-        const control = this.drawControl(label);
+        const control = this.drawControl();
 
         let description = this.get('description');
         if (description) {
             description = this.drawDescription(description);
         }
 
+        // The layer is a <label> wrapping the description too.
+        this.linkLabel(this._domControl, label);
         this.linkHelp(description);
         this.redrawIsValid();
         this.redrawInputAttributes(layer);

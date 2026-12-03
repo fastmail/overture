@@ -1,6 +1,7 @@
 import { Class } from '../../core/Core.js';
 import { REQUIRED } from '../../datastore/record/ValidationError.js';
 import { create as el } from '../../dom/Element.js';
+import { CONTROL_SELECTOR } from '../../dom/focus.js';
 import { AbstractControlView } from './AbstractControlView.js';
 
 /* { on, observes } from */
@@ -208,6 +209,41 @@ const AbstractInputView = Class({
             control.setAttribute('aria-describedby', ids.join(' '));
         } else {
             control.removeAttribute('aria-describedby');
+        }
+    },
+
+    /**
+        Method: O.AbstractInputView#linkLabel
+
+        For a control in a `<label>` that holds its description too, as a
+        checkbox or radio option is: names the control from the label text
+        alone, and links the description, so the text is read only as the
+        control's name and description, not again after them. A label with
+        a link or other control in it is left visible to screen readers, so
+        that stays reachable.
+
+        Parameters:
+            control     - {Element} The input.
+            label       - {Node|Node[]|null} The drawn label. Only a single
+                          element names the control.
+            description - {Node|null} (optional) The drawn description, if
+                          it isn't linked with <#linkHelp>.
+    */
+    linkLabel(control, label, description) {
+        if (label && label.nodeType === 1) {
+            if (!label.id) {
+                label.id = control.id + '-label';
+            }
+            control.setAttribute('aria-labelledby', label.id);
+            if (!label.querySelector?.(CONTROL_SELECTOR + ', [tabindex]')) {
+                label.setAttribute('aria-hidden', 'true');
+            }
+        }
+        if (description && description.nodeType === 1) {
+            if (!description.id) {
+                description.id = control.id + '-description';
+            }
+            control.setAttribute('aria-describedby', description.id);
         }
     },
 
