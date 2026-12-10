@@ -95,7 +95,7 @@ const generateLocalisedDateParser = function (locale, mode) {
     ]);
     const searchMethod = anyInLocale('searchMethod', 'past future');
 
-    const format = loc('%A, %B %d, %Y %X');
+    const format = loc('%A, %B %-d, %Y %X');
     const delimiters = new Set(['-', '.', ',', "'", '/']);
     for (let i = 0, l = format.length; i < l; i += 1) {
         const char = format.charAt(i);
