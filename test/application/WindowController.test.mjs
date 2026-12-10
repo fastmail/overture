@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 
-import { wait, window } from './helpers.mjs';
+import { deliverMessages, window } from './helpers.mjs';
 
 const { WindowController } =
     await import('../../source/application/WindowController.js');
 const { isDestroyed } = await import('../../source/core/Core.js');
 
 // Messages between windows, and the initial master check, each take a task.
-const settle = () => wait(10);
+const settle = deliverMessages;
 
 // Every controller shares the one fake window, so each is given its id by
 // presetting window.name, as a browser does for a reloaded tab.

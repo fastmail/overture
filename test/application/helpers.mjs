@@ -33,6 +33,7 @@ export const wait = (ms) =>
     channel with the same name.
 */
 const openChannels = new Set();
+let undelivered = 0;
 globalThis.BroadcastChannel = class BroadcastChannel extends EventTarget {
     constructor(name) {
         super();
@@ -47,7 +48,9 @@ globalThis.BroadcastChannel = class BroadcastChannel extends EventTarget {
         const clone = structuredClone(data);
         for (const channel of openChannels) {
             if (channel !== this && channel.name === this.name) {
+                undelivered += 1;
                 setTimeout(() => {
+                    undelivered -= 1;
                     if (!channel.isClosed) {
                         const event = new Event('message');
                         event.data = clone;
@@ -61,4 +64,15 @@ globalThis.BroadcastChannel = class BroadcastChannel extends EventTarget {
         this.isClosed = true;
         openChannels.delete(this);
     }
+};
+
+/*
+    Resolves once every message posted, including any sent in reply, has been
+    delivered. Tasks queued before the call (such as a WindowController's
+    initial master check) run first, as timers with the same delay are FIFO.
+*/
+export const deliverMessages = async () => {
+    do {
+        await wait(0);
+    } while (undelivered);
 };
