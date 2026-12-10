@@ -598,6 +598,12 @@ export const fire = (view, type, props) => {
     return event;
 };
 
+// A key pressed in the view: keydown, then keyup.
+export const press = (view, props) => {
+    fire(view, 'keydown', props);
+    return fire(view, 'keyup', props);
+};
+
 // Every instance of Type in the view tree below view, depth first.
 export const findViews = (view, Type) =>
     view

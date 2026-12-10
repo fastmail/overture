@@ -9,6 +9,7 @@ import {
     fire,
     flush,
     mount,
+    press,
     unmount,
 } from './helpers.mjs';
 
@@ -174,7 +175,7 @@ describe('TextInputView keys and focus', () => {
     test('Escape blurs by default', () => {
         const view = mount(new TextInputView());
         view.focus();
-        fire(view, 'keyup', { key: 'Escape' });
+        press(view, { key: 'Escape' });
         assert.equal(view.get('isFocused'), false);
         unmount(view);
     });
@@ -182,7 +183,20 @@ describe('TextInputView keys and focus', () => {
     test('keys during IME composition are ignored', () => {
         const view = mount(new TextInputView());
         view.focus();
-        fire(view, 'keyup', { key: 'Escape', isComposing: true });
+        press(view, { key: 'Escape', isComposing: true });
+        assert.equal(view.get('isFocused'), true);
+        unmount(view);
+    });
+
+    test('a key that went down elsewhere does not blur', () => {
+        const view = mount(new TextInputView());
+        view.focus();
+        // e.g. Escape closed a pop over on keydown, returning focus here
+        fire(view, 'keyup', { key: 'Escape' });
+        assert.equal(view.get('isFocused'), true);
+        // Nor does a different key that went down here
+        fire(view, 'keydown', { key: 'a' });
+        fire(view, 'keyup', { key: 'Escape' });
         assert.equal(view.get('isFocused'), true);
         unmount(view);
     });
@@ -190,10 +204,10 @@ describe('TextInputView keys and focus', () => {
     test('blurOnKeys chooses which keys blur', () => {
         const view = mount(new TextInputView({ blurOnKeys: { Enter: true } }));
         view.focus();
-        fire(view, 'keyup', { key: 'Escape' });
+        press(view, { key: 'Escape' });
         assert.equal(view.get('isFocused'), true);
         // Modifiers are ignored when matching
-        fire(view, 'keyup', { key: 'Enter', shiftKey: true });
+        press(view, { key: 'Enter', shiftKey: true });
         assert.equal(view.get('isFocused'), false);
         unmount(view);
     });

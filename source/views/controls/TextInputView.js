@@ -25,6 +25,7 @@ const TextInputView = Class({
     init: function (/* ...mixins */) {
         TextInputView.parent.constructor.apply(this, arguments);
         this._settingFromInput = false;
+        this._keyDown = '';
         this._verticalBorderWidth = 0;
     },
 
@@ -468,20 +469,27 @@ const TextInputView = Class({
         }
     }.on('click'),
 
+    _noteKeyDown: function (event) {
+        this._keyDown = lookupKey(event, true);
+    }.on('keydown'),
+
     /**
         Method (private): O.TextInputView#_blurOnKey
 
         Blur the text area when the user hits certain keys, provided by the
-        <#blurOnKeys> property.
+        <#blurOnKeys> property. Only if the key went down here too: Escape in
+        a pop over may close it on keydown and return focus here for keyup.
 
         Parameters:
             event - {Event} The keyup event.
     */
     _blurOnKey: function (event) {
-        if (event.isComposing) {
+        const key = lookupKey(event, true);
+        const keyDown = this._keyDown;
+        this._keyDown = '';
+        if (event.isComposing || key !== keyDown) {
             return;
         }
-        const key = lookupKey(event, true);
         if (this.get('blurOnKeys')[key]) {
             this.blur();
         }

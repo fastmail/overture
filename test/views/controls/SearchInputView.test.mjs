@@ -4,10 +4,10 @@ import { test } from 'node:test';
 import {
     document,
     findView,
-    fire,
     flush,
     installShortcuts,
     mount,
+    press,
     unmount,
 } from './helpers.mjs';
 
@@ -91,7 +91,7 @@ test('a blur key moves focus to the results, if it is lost', () => {
     const results = makeResults();
     const view = mount(new SearchInputView({ resultsView: results }));
     view.focus();
-    fire(view, 'keyup', { key: 'Escape' });
+    press(view, { key: 'Escape' });
     flush();
     assert.equal(results.focused, 1);
 
@@ -99,7 +99,7 @@ test('a blur key moves focus to the results, if it is lost', () => {
     const other = document.createElement('button');
     document.body.appendChild(other);
     view.focus();
-    fire(view, 'keyup', { key: 'Escape' });
+    press(view, { key: 'Escape' });
     other.focus();
     flush();
     assert.equal(results.focused, 1);
@@ -107,7 +107,7 @@ test('a blur key moves focus to the results, if it is lost', () => {
 
     // Nor for other keys
     view.focus();
-    fire(view, 'keyup', { key: 'Enter' });
+    press(view, { key: 'Enter' });
     flush();
     assert.equal(results.focused, 1);
     unmount(view);
@@ -144,7 +144,7 @@ test('focusResults can be overridden, and ignores unshown results', () => {
         }),
     );
     custom.focus();
-    fire(custom, 'keyup', { key: 'Escape' });
+    press(custom, { key: 'Escape' });
     flush();
     assert.equal(overridden, 1);
     unmount(view);
