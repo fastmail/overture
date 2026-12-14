@@ -75,10 +75,14 @@ afterEach(() => {
 });
 
 // autoDetach runs in the run loop's "after" queue, which waits for a frame.
-const nextFrame = () =>
-    new Promise((resolve) => {
-        setTimeout(resolve, 5);
+// Flushing now requests that frame, so ours, requested after it, runs after
+// the run loop's.
+const nextFrame = () => {
+    flush();
+    return new Promise((resolve) => {
+        requestAnimationFrame(resolve);
     });
+};
 
 const setup = (mixin = {}) => {
     const shown = [];
